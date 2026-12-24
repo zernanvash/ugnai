@@ -23,3 +23,4 @@ Playwright Chromium at 1280px and 320px exercised stepping, fullscreen entry and
 ## Follow-ups
 
 Check physical mobile browser support and get learner feedback on the two-pass pacing.
+- [2026-12-24-07-build-smart-habi-inspection-and-section-replay · Build Smart Habi inspection and section replay](2026-12-24-07-build-smart-habi-inspection-and-section-replay.md)

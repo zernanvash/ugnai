@@ -26,6 +26,7 @@ import {
 } from "../../lib/motion/cameraFraming";
 import type { MotionClip } from "../../lib/motion/types";
 
+import { createHandGuide, front, type Inspection } from "../../lib/motion/habiInspection";
 import styles from "./HabiPlayer.module.css";
 
 const SPEEDS = [0.25, 0.5, 0.75, 1] as const;
@@ -58,6 +59,16 @@ export function HabiPlayer({
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable" | "error">("loading");
   const [meta, setMeta] = useState<PilotPreviewResponse | null>(null);
   const [clip, setClip] = useState<MotionClip | null>(null);
+  const [inspect, setInspect] = useState(false);
+  const [view, setView] = useState(front);
+  const viewRef = useRef(front);
+  const drag = useRef<{ x: number; angle: number } | null>(null);
+  const [a, setA] = useState<number | null>(null);
+  const [b, setB] = useState<number | null>(null);
+  const section = useRef<{ start: number; end: number; last: number } | null>(null);
+  const comparison = useRef<[number,number] | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const [repeating, setRepeating] = useState(false);
   const needsDraw = useRef(true);
   const [glbReady, setGlbReady] = useState(false);
   const [glbError, setGlbError] = useState("");
@@ -84,6 +95,31 @@ export function HabiPlayer({
   loopRef.current = loop;
   speedRef.current = speed;
   frameRef.current = frameIndex;
+
+  function changeView(part: Partial<Inspection>) {
+    viewRef.current = {...viewRef.current, ...part};
+    setView(viewRef.current);
+    needsDraw.current = true;
+  }
+
+  function stopSection() {
+    section.current = null;
+    setRepeating(false);
+  }
+
+  function closeComparison() {
+    comparison.current = null;
+    setComparing(false);
+    needsDraw.current = true;
+  }
+
+  function resetTools() {
+    closeComparison();
+    changeView(front);
+    stopSection();
+    setA(null);
+    setB(null);
+  }
 
   function setPass(pass: typeof study) {
     studyRef.current = pass;
@@ -113,6 +149,8 @@ export function HabiPlayer({
     let stale = false;
     setStatus("loading");
     setClip(null);
+    resetTools();
+    setInspect(false);
     setPass(null);
     setTime(0);
     setGlbReady(false);
@@ -190,12 +228,14 @@ export function HabiPlayer({
 
     let disposed = false;
     let loadedRoot: THREE.Object3D | null = null;
+    let guide: ReturnType<typeof createHandGuide> | undefined;
+    let fitted: ReturnType<typeof computeAutoFrontCamera> | undefined;
     let framingBounds: ClipFramingBounds | null = null;
     const fitCamera = () => {
       if (!container || !framingBounds) return;
       const w = container.clientWidth || 420;
       const h = container.clientHeight || 300;
-      const fitted = computeAutoFrontCamera(framingBounds, w, h, { topHudReserve: 0.04 });
+      fitted = computeAutoFrontCamera(framingBounds, w, h, { topHudReserve: 0.04 });
       camera.position.set(...fitted.pos);
       camera.lookAt(...fitted.target);
     };
@@ -207,6 +247,8 @@ export function HabiPlayer({
         if (disposed) return;
         loadedRoot = gltf.scene;
         scene.add(gltf.scene);
+        guide = createHandGuide(gltf.scene);
+        scene.add(guide.dots);
         const poses = buildPrecomputedPoseClip(clip, cloneSkeletonHierarchy(gltf.scene), {
           cacheKey: conceptId,
           createRetargeter: root => new SchoolboyRetargeter(root),
@@ -258,7 +300,11 @@ export function HabiPlayer({
         const pass = studyRef.current;
         const rate = pass === "slow" ? 0.5 : pass === "normal" ? 1 : speedRef.current;
         elapsedRef.current += dtSec * rate;
-        if (elapsedRef.current >= duration) {
+        const range = section.current;
+        if (range) {
+          if (elapsedRef.current >= range.end)
+            elapsedRef.current = range.start + (elapsedRef.current - range.start) % (range.end - range.start);
+        } else if (elapsedRef.current >= duration) {
           if (pass === "normal") {
             setPass("slow");
             elapsedRef.current = 0;
@@ -272,7 +318,8 @@ export function HabiPlayer({
           }
         }
         setTime(Math.round(elapsedRef.current * 10) / 10);
-        const sample = applyPlaybackPose(player.poses, player.root, elapsedRef.current, {
+        const sample = applyPlaybackPose(player.poses, player.root,
+          range ? Math.min(range.last, elapsedRef.current) : elapsedRef.current, {
           idleBlink: !prefersReducedMotion,
         });
         if (sample.frameIndex !== frameRef.current) {
@@ -280,7 +327,36 @@ export function HabiPlayer({
           setFrameIndex(sample.frameIndex);
         }
       }
-      renderer.render(scene, camera);
+      if (!framingBounds || !fitted || !guide) return;
+      const pair = comparison.current;
+      if (!pair) {
+        guide.update(camera,viewRef.current,framingBounds,fitted);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      // Two views share a single WebGL context and the same baked skeleton.
+      const width = container.clientWidth, height = container.clientHeight;
+      const stacked = width < 440;
+      const w = stacked ? width : width / 2, h = stacked ? height / 2 : height;
+      camera.aspect = w/h;
+      camera.updateProjectionMatrix();
+      const halfFit = computeAutoFrontCamera(framingBounds,w,h,{topHudReserve:.04});
+      renderer.setScissorTest(true);
+      for (let i = 0; i < 2; i++) {
+        const x = stacked ? 0 : i*w, y = stacked ? (1-i)*h : 0;
+        renderer.setScissor(x,y,w,h);
+        renderer.setViewport(x,y,w,h);
+        const t = REST_TRANSITION_SEC + player.poses.frameStarts[pair[i]];
+        applyPlaybackPose(player.poses,player.root,t);
+        guide.update(camera,viewRef.current,framingBounds,halfFit);
+        renderer.render(scene,camera);
+      }
+      renderer.setScissorTest(false);
+      renderer.setViewport(0,0,width,height);
+      camera.aspect = width/height;
+      camera.updateProjectionMatrix();
+      applyPlaybackPose(player.poses,player.root,elapsedRef.current);
     };
     rafId = requestAnimationFrame(tick);
 
@@ -290,6 +366,7 @@ export function HabiPlayer({
       observer.disconnect();
       playbackRef.current = null;
       if (loadedRoot) scene.remove(loadedRoot);
+      guide?.dispose();
       renderer.dispose();
     };
   }, [status, clip, conceptId]);
@@ -298,6 +375,8 @@ export function HabiPlayer({
     const player = playbackRef.current;
     if (!player || nextIdx < 0 || nextIdx >= player.poses.frameCount) return;
     setPlaying(false);
+    closeComparison();
+    stopSection();
     setPass(null);
     needsDraw.current = true;
     frameRef.current = nextIdx;
@@ -307,9 +386,29 @@ export function HabiPlayer({
     applyPlaybackPose(player.poses, player.root, elapsedRef.current);
   }
 
+  function repeatSelection() {
+    const poses = playbackRef.current?.poses;
+    if (!poses || a === null || b === null || b <= a) return;
+    if (section.current) {
+      stopSection();
+      setPlaying(false);
+      return;
+    }
+    handleScrub(a);
+    section.current = {
+      start: REST_TRANSITION_SEC + poses.frameStarts[a],
+      last: REST_TRANSITION_SEC + poses.frameStarts[b],
+      end: REST_TRANSITION_SEC + (poses.frameStarts[b+1] ?? poses.durationSec),
+    };
+    setRepeating(true);
+    setPlaying(true);
+  }
+
   function handleReplay(asStudy = false) {
     const player = playbackRef.current;
     if (!player) return;
+    closeComparison();
+    stopSection();
     setPass(asStudy ? "normal" : null);
     setTime(0);
     elapsedRef.current = 0;
@@ -346,6 +445,7 @@ export function HabiPlayer({
   const rate = study === "normal" ? 1 : study === "slow" ? 0.5 : speed;
   function togglePlayback() {
     if (!glbReady) return;
+    closeComparison();
     if (!playing && elapsedRef.current >= duration) handleReplay();
     else setPlaying(!playing);
   }
@@ -359,10 +459,26 @@ export function HabiPlayer({
           handleScrub(frameIndex + (e.key === "ArrowLeft" ? -1 : 1));
         }
       }}>
-      <div className={styles.stage}>
+      <div className={styles.stage} data-compare={comparing}>
         <div className={styles.canvas} ref={mountRef} role="img"
+          data-inspect={inspect}
+          onPointerDown={e => {
+            if (!inspect || !e.isPrimary || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = {x:e.clientX,angle:view.angle};
+          }}
+          onPointerMove={e => {
+            if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const delta = (e.clientX - drag.current.x) * 180 / e.currentTarget.clientWidth;
+            changeView({angle:Math.max(-90,Math.min(90,Math.round(drag.current.angle - delta)))});
+          }}
+          onLostPointerCapture={() => { drag.current = null; }}
           aria-label={`Habi 3D demonstration preview for ${english} (${filipino})`}/>
-        <div className={styles.brand}>Habi <span>3D</span></div>
+        {comparing && a !== null && b !== null ? <>
+          <span className={styles.first}>A · {a+1}</span>
+          <span className={styles.second}>B · {b+1}</span>
+        </> : <div className={styles.brand}>Habi <span>3D</span></div>}
+        {inspect && !comparing && <span className={styles.angle}>{view.angle}° · {view.focus === "Both" ? "Full view" : view.focus+" hand"}</span>}
         {canExpand && <button type="button" className={styles.expand}
           aria-label={expanded ? "Exit fullscreen" : "Enter fullscreen"}
           onClick={async () => {
@@ -398,8 +514,8 @@ export function HabiPlayer({
           </button>
           <button type="button" disabled={!glbReady || frameIndex >= totalFrames-1} onClick={() => handleScrub(frameIndex+1)}
             title="Next frame" aria-label="Next frame"><ChevronRight/></button>
-          <button type="button" aria-pressed={!study && loop} title="Loop" aria-label="Loop Habi demonstration"
-            onClick={() => {setLoop(study ? true : !loop); setPass(null);}}><Repeat/></button>
+          <button type="button" aria-pressed={!study && !repeating && loop} title="Loop" aria-label="Loop Habi demonstration"
+            onClick={() => {setLoop(study || repeating ? true : !loop); stopSection(); setPass(null);}}><Repeat/></button>
         </div>
         <div className={styles.rates} role="group" aria-label="Habi playback speed">
           {SPEEDS.map(value => <button type="button" key={value} aria-pressed={value === rate}
@@ -410,6 +526,51 @@ export function HabiPlayer({
           <GraduationCap/> {study ? "Exit study" : "Study replay"}
           <span aria-live="polite">{study === "normal" ? "1 of 2 · Normal" : study === "slow" ? "2 of 2 · Slow" : "1× then 0.5×"}</span>
         </button>
+        <button type="button" className={styles.inspect} disabled={!glbReady} aria-expanded={inspect}
+          onClick={() => { if (inspect) resetTools(); setInspect(!inspect); }}>
+          {inspect ? "Close inspection" : "Inspect · View & loop"}
+        </button>
+        {inspect && <div className={styles.tools}>
+          <div className={styles.line}>
+            <strong>Drag Habi to rotate</strong>
+            <button type="button" onClick={resetTools}>Reset all</button>
+          </div>
+          <div className={styles.group} role="group" aria-label="View angle">
+            {[-90,-45,0,45,90].map(value => <button key={value} type="button" aria-pressed={view.angle === value}
+              onClick={() => changeView({angle:value})}>{value === 0 ? "Front" : value+"°"}</button>)}
+          </div>
+          <div className={styles.group} role="group" aria-label="Focus on Habi's hand">
+            {(["Left","Both","Right"] as const).map(focus => <button type="button" key={focus}
+              aria-pressed={view.focus === focus} onClick={() => changeView({focus})}>
+              {focus === "Both" ? "Full view" : focus+" hand"}
+            </button>)}
+          </div>
+          <button type="button" className={styles.joints} aria-pressed={view.joints}
+            onClick={() => changeView({joints:!view.joints})}>Show rig joints</button>
+          <strong>Compare frames</strong>
+          <p>Pause on a frame and set A. Move ahead and set B.</p>
+          <div className={styles.group}>
+            <button type="button" onClick={() => {
+              handleScrub(frameIndex); setA(frameIndex);
+              if (b !== null && b <= frameIndex) setB(null);
+            }}>Set A</button>
+            <button type="button" disabled={a === null || frameIndex <= a}
+              onClick={() => {handleScrub(frameIndex); setB(frameIndex);}}>Set B</button>
+            <button type="button" disabled={a === null || b === null} aria-pressed={repeating}
+              onClick={repeatSelection}>{repeating ? "Stop A–B" : "Loop A–B"}</button>
+          </div>
+          {a !== null && b !== null && <button type="button" className={styles.joints} aria-pressed={comparing}
+            onClick={() => {
+              if (comparing) return closeComparison();
+              handleScrub(b);
+              comparison.current = [a,b];
+              setComparing(true);
+            }}>{comparing ? "Exit comparison" : "Compare A and B"}</button>}
+          {a !== null && <div className={styles.group}>
+            <button type="button" onClick={() => handleScrub(a)}>Go to A · {a+1}</button>
+            {b !== null && <button type="button" onClick={() => handleScrub(b)}>Go to B · {b+1}</button>}
+          </div>}
+        </div>}
         <div className={styles.note}>
           {meta?.pilotStatus || "Private preview"} · Unverified
           {!compact && <details><summary>About this preview</summary>

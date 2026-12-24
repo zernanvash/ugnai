@@ -56,3 +56,26 @@
 .player:fullscreen { border:none; border-radius:0; overflow:auto }
 .player:fullscreen .stage { flex:1; min-height:180px }
 .player:fullscreen .panel { width:min(100%,760px); margin:auto }
+.canvas[data-inspect=true] { touch-action:pan-y; cursor:grab }
+.canvas[data-inspect=true]:active { cursor:grabbing }
+.angle { position:absolute; bottom:8px; left:12px; padding:3px 8px; border-radius:8px; color:white; background:#062324b8; font-size:12px; pointer-events:none }
+.panel .inspect { width:100%; grid-column:1/-1; margin-top:6px; color:var(--action); background:oklch(96% .024 179) }
+.tools { display:grid; grid-column:1/-1; gap:6px; margin-top:8px; min-width:0 }
+.tools p { font-size:13px; color:var(--muted); margin:0 }
+.line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap }
+.line button { color:var(--action); padding:0 6px }
+.group { display:flex; gap:4px }
+.group button, .tools .joints { flex:1; border:1px solid var(--divider); font-size:13px }
+.tools .joints { margin-bottom:8px }
+@container (min-width:510px) {
+  .panel .study { grid-column:1; margin-top:6px }
+  .panel .inspect { grid-column:2 }
+}
+.first, .second { position:absolute; top:10px; left:10px; color:white; background:#062324b8; font-size:12px; border-radius:6px; padding:4px 8px; pointer-events:none }
+.second { left:calc(50% + 10px) }
+.stage[data-compare=true]::after { content:""; position:absolute; inset:0 50% 0 auto; width:1px; background:#ffffff6b; pointer-events:none }
+@container (max-width:439px) {
+  .stage[data-compare=true] { height:420px; min-height:380px }
+  .second { left:10px; top:calc(50% + 10px) }
+  .stage[data-compare=true]::after { inset:50% 0 auto; width:auto; height:1px }
+}
