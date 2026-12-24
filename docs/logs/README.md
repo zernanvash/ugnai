@@ -46,6 +46,8 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2026-12-24-08-make-git-sync-automatic-at-task-completion · Make Git sync automatic at task completion](2026-12-24-08-make-git-sync-automatic-at-task-completion.md) | Agent workflow documented |
+| [2026-12-24-07-build-smart-habi-inspection-and-section-replay · Build Smart Habi inspection and section replay](2026-12-24-07-build-smart-habi-inspection-and-section-replay.md) | Inspection and section playback verified |
 | [2026-12-24-06-set-up-repeatable-git-checkpoints-and-remote-verification · Set up repeatable Git checkpoints and remote verification](2026-12-24-06-set-up-repeatable-git-checkpoints-and-remote-verification.md) | Workflow tested locally, GitHub sync pending |
 | [2026-12-24-05-improve-habi-player-and-focused-replay · Improve Habi player and focused replay](2026-12-24-05-improve-habi-player-and-focused-replay.md) | Study replay verified |
 | [2026-12-24-04-avoid-redundant-paused-habi-renders-during-animation-rounds · Avoid redundant paused Habi renders during animation rounds](2026-12-24-04-avoid-redundant-paused-habi-renders-during-animation-rounds.md) | Playback and retry verified |

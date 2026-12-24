@@ -22,18 +22,38 @@ checks and remaining work. Include documentation and configuration changes.
 Group retries for the same goal together. Log maintenance belongs in the same
 entry. Never record secrets, account data, or private recordings.
 
-## Version control
+## Automatic Git checkpoints for Codex and Neon
 
-The owner requests a checkpoint and remote sync for each completed change.
-Check the active branch, origin and existing staged work first. Keep commits
-focused and independently reversible. Include related tests and log updates.
-Review the diff and run relevant checks before committing. Stage explicit
-paths for the task. Never mix unrelated pending edits into the commit.
-Keep credentials, local databases, private recordings and research datasets
-out of Git. Push the current branch to origin normally and compare its remote
-commit ID with local HEAD. Never force-push or discard existing work.
-Report the commit ID, checks and verified sync state. If blocked, report the
-exact failure and preserve the work. See [checkpoint workflow](docs/git.md).
+The owner has authorized routine commits and pushes. After every completed
+code, design, configuration or documentation change, perform the following
+steps before handoff without waiting for a reminder or further approval.
+Skip read-only tasks. Follow any newer owner instruction to hold a push.
+
+1. Check the active branch, origin URL, current HEAD and staged changes at
+   the start. Preserve work from other tasks and agents. When collaborating
+   in one checkout, only the coordinating agent handles Git writes.
+2. Review the diff including new files, run relevant checks and finish the
+   linked change log. Group each independently reversible change with its
+   tests and documentation. Exclude secrets, local databases, private media,
+   raw models and research datasets. Never stage the entire working tree.
+3. For each verified checkpoint run this from the repository root, replacing
+   the example message and paths with the exact files for this task.
+
+   ```powershell
+   node scripts/checkpoint.mjs "docs: clarify project setup" README.md docs/handoff.md
+   ```
+
+4. Verify the reported origin branch hash equals local HEAD and inspect
+   `git status -sb`. If the commit succeeded but the push failed, verify the
+   branch and pending history, then retry with `node scripts/checkpoint.mjs --push`
+   when connectivity returns. Never recreate a successful commit.
+5. Never force-push, reset unrelated changes or silently resolve divergence.
+   If blocked, preserve the work, identify whether staging, committing,
+   pushing or verification failed, and provide the shortest safe recovery
+   command. A backup clone or bundle does not count as a synced branch.
+
+Include the commit ID, test results and verified remote status in the final
+report. See [checkpoint workflow](docs/git.md).
 
 ## Development priorities
 

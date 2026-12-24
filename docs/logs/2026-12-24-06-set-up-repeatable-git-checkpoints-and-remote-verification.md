@@ -23,3 +23,4 @@ The original checkout requires the one-time initial command in docs/git.md from 
 ## Follow-ups
 
 Use focused explicit-file checkpoints with tests and log entries for future work. A failed network push can be retried without recreating a commit.
+- [2026-12-24-08-make-git-sync-automatic-at-task-completion · Make Git sync automatic at task completion](2026-12-24-08-make-git-sync-automatic-at-task-completion.md)

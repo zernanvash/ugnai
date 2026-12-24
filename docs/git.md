@@ -1,5 +1,7 @@
 # Git checkpoints
 
+Codex and Neon should run the checkpoint command after each verified task as specified in [AGENTS.md](../AGENTS.md). This is an agent instruction. It does not run a background service or commit files on save. The executing terminal needs Git write access and GitHub connectivity.
+
 Run from the repository root in PowerShell. Review git status and the diff first. Run relevant tests. Keep local recordings, secrets and raw models outside the changeset.
 
 For the original main checkout at 4919002 only, inspect all untracked files before the first import. The initial mode groups existing project files into four commits and pushes main. It includes the web project, CI workflow, tools and documentation.
