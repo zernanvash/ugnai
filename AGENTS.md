@@ -11,16 +11,50 @@ relevant topic. Keep decisions, proposals, and open questions distinct.
 Update the relevant note when project knowledge changes. Record the source
 of decisions and never infer community endorsement from a project proposal.
 
+## Change history
+
+Read the relevant [change logs](docs/logs/README.md) before editing. For each
+distinct change, experiment, or failed attempt, create one entry with
+`node docs/logs/new.mjs "Short title" --from prior-log-id` from the repo root.
+Use the closest related entry, not just the newest. Omit --from for a new topic.
+Finish the entry before handoff with affected files, what worked, what failed,
+checks and remaining work. Include documentation and configuration changes.
+Group retries for the same goal together. Log maintenance belongs in the same
+entry. Never record secrets, account data, or private recordings.
+
+## Version control
+
+The owner requests a checkpoint and remote sync for each completed change.
+Check the active branch, origin and existing staged work first. Keep commits
+focused and independently reversible. Include related tests and log updates.
+Review the diff and run relevant checks before committing. Stage explicit
+paths for the task. Never mix unrelated pending edits into the commit.
+Keep credentials, local databases, private recordings and research datasets
+out of Git. Push the current branch to origin normally and compare its remote
+commit ID with local HEAD. Never force-push or discard existing work.
+Report the commit ID, checks and verified sync state. If blocked, report the
+exact failure and preserve the work. See [checkpoint workflow](docs/git.md).
+
 ## Development priorities
+
+Read [the avatar direction](docs/avatars.md) before changing capture, playback,
+review, or character design. The first planned public demonstrations are
+animations only. Keep originals private. Two presenters share a rig and need
+separate fidelity checks. Personal avatar customization is future scope.
+
+The current prototype lives in apps/web. Use Node 24. Run npm run db:setup
+before first use, npm test for data checks, npm run build and npm run check
+for the application. See [handoff](docs/handoff.md) for smoke tests and setup.
 
 Build the accessible web dictionary first. Involve Deaf community members
 and FSL educators in design, governance, and validation from the beginning.
 
 1. Start with accounts, profiles, English and Filipino search, definitions,
    video demonstrations, categories, and tags.
-2. Add direct contributions, editing, regional variants, review, and moderation.
-3. Prototype browser camera tracking and landmark visualization. Then evaluate
-   recognition on a limited, validated vocabulary before adding practice feedback.
+2. Prototype motion transfer on both characters and evaluate comprehension
+   with Deaf FSL users before scaling avatar contributions.
+3. Add private capture, editing, regional variants, review and moderation.
+   Evaluate recognition separately before adding practice feedback.
 4. Defer native mobile clients, offline support, and dataset exports until later.
 
 The proposed stack is Next.js, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy,
