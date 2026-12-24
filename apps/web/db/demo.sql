@@ -1,0 +1,116 @@
+BEGIN;
+INSERT INTO profiles VALUES ('sample','UGN.AI Studio'),('reviewer','Sample reviewer') ON CONFLICT DO NOTHING;
+INSERT INTO user_roles VALUES ('reviewer','expert') ON CONFLICT DO NOTHING;
+INSERT INTO concepts VALUES ('hello'),('thanks'),('morning'),('water'),('family'),('friend'),('light-glow'),('light-weight'),('teacher'),('food'),('home') ON CONFLICT DO NOTHING;
+INSERT INTO concept_versions(concept_id,revision,english,filipino,definition,category,editor,summary,displayed) VALUES
+('hello',1,'Hello','Kumusta','A greeting used when meeting someone.','Greetings','sample','Fixture',1),
+('thanks',1,'Thank you','Salamat','An expression of gratitude.','Greetings','sample','Fixture',1),
+('morning',1,'Good morning','Magandang umaga','A greeting used early in the day.','Greetings','sample','Fixture',1),
+('water',1,'Water','Tubig','A liquid used for drinking and washing.','Everyday','sample','Fixture',1),
+('family',1,'Family','Pamilya','A group of people connected by kinship or close bonds.','People','sample','Fixture',1),
+('friend',1,'Friend','Kaibigan','Someone you know and trust.','People','sample','Fixture',1),
+('teacher',1,'Teacher','Guro','A person who helps others learn.','People','sample','Fixture',1),
+('food',1,'Food','Pagkain','Something you eat for nourishment.','Everyday','sample','Fixture',1),
+('home',1,'Home','Tahanan','A place where you live and feel you belong.','Everyday','sample','Fixture',1),
+('light-glow',1,'Light','Liwanag','Brightness that makes objects visible.','Everyday','sample','Fixture',1),
+('light-weight',1,'Light','Magaan','Having little weight.','Everyday','sample','Fixture',1)
+ON CONFLICT DO NOTHING;
+INSERT INTO concepts VALUES
+('letter'),
+('vowel'),
+('consonant'),
+('name'),
+('surname'),
+('nickname'),
+('one'),
+('two'),
+('three'),
+('noon'),
+('afternoon'),
+('night'),
+('mother'),
+('father'),
+('sibling'),
+('neighbor'),
+('classmate'),
+('teammate'),
+('red'),
+('blue'),
+('yellow'),
+('pencil'),
+('paper'),
+('book'),
+('breakfast'),
+('lunch'),
+('dinner'),
+('milk'),
+('coffee'),
+('tea'),
+('happy'),
+('sad'),
+('angry'),
+('hungry'),
+('thirsty'),
+('sleepy'),
+('who'),
+('where'),
+('when'),
+('sorry'),
+('you-are-welcome'),
+('goodbye') ON CONFLICT DO NOTHING;
+INSERT INTO concept_versions(concept_id,revision,english,filipino,definition,category,editor,summary,displayed) VALUES
+('letter',1,'Letter','Titik','A written symbol in an alphabet.','Alphabet Basics','sample','Fixture',1),
+('vowel',1,'Vowel','Patinig','A sound like a or e.','Alphabet Basics','sample','Fixture',1),
+('consonant',1,'Consonant','Katinig','A sound like b or k.','Alphabet Basics','sample','Fixture',1),
+('name',1,'Name','Pangalan','What someone is called.','Names and Spelling','sample','Fixture',1),
+('surname',1,'Surname','Apelyido','A family name.','Names and Spelling','sample','Fixture',1),
+('nickname',1,'Nickname','Palayaw','An informal name used by friends or family.','Names and Spelling','sample','Fixture',1),
+('one',1,'One','Isa','A single item.','Counting to Three','sample','Fixture',1),
+('two',1,'Two','Dalawa','The number of items in a pair.','Counting to Three','sample','Fixture',1),
+('three',1,'Three','Tatlo','The number after two.','Counting to Three','sample','Fixture',1),
+('noon',1,'Noon','Tanghali','The middle of the day.','Parts of the Day','sample','Fixture',1),
+('afternoon',1,'Afternoon','Hapon','The time between noon and evening.','Parts of the Day','sample','Fixture',1),
+('night',1,'Night','Gabi','The dark part of the day.','Parts of the Day','sample','Fixture',1),
+('mother',1,'Mother','Ina','A female parent.','Relatives','sample','Fixture',1),
+('father',1,'Father','Ama','A male parent.','Relatives','sample','Fixture',1),
+('sibling',1,'Sibling','Kapatid','A brother or sister.','Relatives','sample','Fixture',1),
+('neighbor',1,'Neighbor','Kapitbahay','Someone living nearby.','Social Connections','sample','Fixture',1),
+('classmate',1,'Classmate','Kaklase','Someone in your class.','Social Connections','sample','Fixture',1),
+('teammate',1,'Teammate','Kakampi','Someone on your side in a game.','Social Connections','sample','Fixture',1),
+('red',1,'Red','Pula','The color of a ripe tomato.','Primary Colors','sample','Fixture',1),
+('blue',1,'Blue','Asul','The color of a clear daytime sky.','Primary Colors','sample','Fixture',1),
+('yellow',1,'Yellow','Dilaw','The color of a ripe banana peel.','Primary Colors','sample','Fixture',1),
+('pencil',1,'Pencil','Lapis','A tool for writing with graphite.','School Supplies','sample','Fixture',1),
+('paper',1,'Paper','Papel','A thin sheet used for writing.','School Supplies','sample','Fixture',1),
+('book',1,'Book','Aklat','A set of pages bound together.','School Supplies','sample','Fixture',1),
+('breakfast',1,'Breakfast','Almusal','The first meal of the day.','Meals','sample','Fixture',1),
+('lunch',1,'Lunch','Tanghalian','A meal around noon.','Meals','sample','Fixture',1),
+('dinner',1,'Dinner','Hapunan','An evening meal.','Meals','sample','Fixture',1),
+('milk',1,'Milk','Gatas','A white drink often obtained from cows.','Drinks','sample','Fixture',1),
+('coffee',1,'Coffee','Kape','A drink made from roasted beans.','Drinks','sample','Fixture',1),
+('tea',1,'Tea','Tsaa','A drink made by steeping leaves.','Drinks','sample','Fixture',1),
+('happy',1,'Happy','Masaya','Feeling joy.','Feelings','sample','Fixture',1),
+('sad',1,'Sad','Malungkot','Feeling sorrow.','Feelings','sample','Fixture',1),
+('angry',1,'Angry','Galit','Feeling strong displeasure.','Feelings','sample','Fixture',1),
+('hungry',1,'Hungry','Gutom','Feeling the need to eat.','Physical States','sample','Fixture',1),
+('thirsty',1,'Thirsty','Uhaw','Feeling the need to drink.','Physical States','sample','Fixture',1),
+('sleepy',1,'Sleepy','Inaantok','Feeling ready to sleep.','Physical States','sample','Fixture',1),
+('who',1,'Who','Sino','Ask about a person.','Asking Questions','sample','Fixture',1),
+('where',1,'Where','Saan','Ask about a place.','Asking Questions','sample','Fixture',1),
+('when',1,'When','Kailan','Ask about a time.','Asking Questions','sample','Fixture',1),
+('sorry',1,'Sorry','Paumanhin','Offer an apology.','Courtesy','sample','Fixture',1),
+('you-are-welcome',1,'You are welcome','Walang anuman','Respond to thanks.','Courtesy','sample','Fixture',1),
+('goodbye',1,'Goodbye','Paalam','Say farewell when leaving.','Courtesy','sample','Fixture',1) ON CONFLICT DO NOTHING;
+INSERT INTO tags VALUES ('hello',1,'Conversation'),('thanks',1,'Conversation'),('morning',1,'Time'),
+('water',1,'Home'),('family',1,'Home'),('friend',1,'Conversation'),('light-weight',1,'Description'),('light-glow',1,'Home') ON CONFLICT DO NOTHING;
+INSERT INTO media VALUES ('clip-a','sample-a.webm'),('clip-b','sample-b.webm') ON CONFLICT DO NOTHING;
+INSERT INTO permissions(media_id,purpose,grantor,terms,granted_at)
+SELECT id,purpose,'sample','Synthetic only','2026-01-01 00:00:00' FROM media
+CROSS JOIN (SELECT 'record' AS purpose UNION ALL SELECT 'store' UNION ALL SELECT 'publish') AS purposes
+WHERE id IN ('clip-a','clip-b') ON CONFLICT DO NOTHING;
+INSERT INTO demonstrations VALUES ('a','hello','sample'),('b','hello','sample') ON CONFLICT DO NOTHING;
+INSERT INTO demo_versions(demo_id,revision,media_id,region,context,editor,summary,displayed) VALUES
+('a',1,'clip-a','Sample A','Meeting a friend','sample','Fixture',1),
+('b',1,'clip-b','Sample B','Greeting a group','sample','Fixture',1) ON CONFLICT DO NOTHING;
+INSERT INTO reviews(id,demo_id,revision,reviewer,decision,feedback) VALUES ('example','a',1,'reviewer','Expert Validated','Simulated review') ON CONFLICT DO NOTHING;
+COMMIT;

@@ -1,0 +1,52 @@
+{
+  "configVersion": "ugnai-recognition-v3.0.0",
+  "configSha256": "2a5081ea3785de50190114a8ebe030fdc3a4cc04dab40d30b3bb9a424597149f",
+  "archiveChecksums": {
+    "transactional-fsl-v2": "99be19d3b71a703b6c5a82d0b25587134fe2ede37dfb160896b79c46fed61788",
+    "fsl-105-v2": "85c32f3e39dc3b0b0ed1a2bdd4dc1be4e3a21466272c4a0521325fc024c56b85"
+  },
+  "aggregateExpectations": {
+    "transactional-fsl": {
+      "pairedQueries": 104,
+      "unavailablePairs": 0,
+      "templateCount": 25,
+      "targetTotal": 20,
+      "targetCorrect": 15,
+      "targetWrong": 0,
+      "targetAbstained": 5,
+      "targetInsufficient": 0,
+      "controlTotal": 84,
+      "controlFalseAccept": 3,
+      "perClassCorrect": {
+        "hello": 4,
+        "thanks": 3,
+        "one": 0,
+        "two": 4,
+        "three": 4
+      },
+      "abstentionReasons": {
+        "max_distance": 5
+      }
+    },
+    "fsl-105": {
+      "pairedQueries": 352,
+      "unavailablePairs": 0,
+      "templateCount": 19,
+      "targetTotal": 14,
+      "targetCorrect": 14,
+      "targetWrong": 0,
+      "targetAbstained": 0,
+      "targetInsufficient": 0,
+      "controlTotal": 338,
+      "controlFalseAccept": 1,
+      "perClassCorrect": {
+        "hello": 3,
+        "thanks": 3,
+        "one": 3,
+        "two": 3,
+        "three": 2
+      },
+      "abstentionReasons": {}
+    }
+  }
+}

@@ -1,0 +1,42 @@
+name: Dictionary checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_test
+          POSTGRES_DB: ugnai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - run: npm run db:setup
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:local_test@localhost:5432/ugnai_test
+      - run: npm run build
+      - run: npm run check
+      - name: Check local API
+        run: |
+          npm start -- -p 3210 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:3210/ > /dev/null
+          npm run smoke
