@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UGN.AI · Presenter Player Concept Mockups (Habi &amp; Aya)</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --canvas: #f7f8f3;
+        --surface: #ffffff;
+        --surface-subtle: #f1f4ee;
+        --ink: #163c34;
+        --muted: #526b63;
+        --action: #006b54;
+        --action-hover: #005744;
+        --selection: #e0f4e9;
+        --divider: #d9e1da;
+        --control-border: #6e877f;
+        --focus: #b45309;
+
+        /* Stage backdrop comparison swatches (matched to reference sheets) */
+        --stage-slate: #36383c;
+        --stage-ivory: #faf0e0;
+
+        /* Review status badges */
+        --status-validated-bg: #def4e7;
+        --status-validated-border: #2e8b57;
+        --status-validated-ink: #0f5132;
+        --status-submitted-bg: #faf2d8;
+        --status-submitted-border: #c29b27;
+        --status-submitted-ink: #5e4600;
+        --status-review-bg: #e4effa;
+        --status-review-border: #4a7eb5;
+        --status-review-ink: #1b4370;
+
+        --font-display: Georgia, "Times New Roman", serif;
+        --font-sans: "Segoe UI", Arial, sans-serif;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --space-8: 32px;
+
+        --radius-control: 12px;
+        --radius-panel: 16px;
+        --radius-pill: 999px;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 400 16px/1.5 var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 1120px;
+        margin-inline: auto;
+        padding: var(--space-6) var(--space-4) var(--space-8);
+      }
+
+      /* Concept Review Banner */
+      .review-banner {
+        background: var(--surface);
+        border: 1px solid var(--divider);
+        border-left: 4px solid var(--action);
+        border-radius: var(--radius-panel);
+        padding: var(--space-4);
+        margin-bottom: var(--space-6);
+      }
+
+      .review-banner h1 {
+        font-family: var(--font-display);
+        font-size: clamp(24px, 3vw, 34px);
+        line-height: 1.15;
+        margin: 0 0 var(--space-2);
+      }
+
+      .review-banner p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 78ch;
+      }
+
+      .review-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-4);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--divider);
+        align-items: center;
+      }
+
+      .control-cluster {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cluster-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-right: 4px;
+      }
+
+      .chip-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 6px 12px;
+        border-radius: var(--radius-control);
+        border: 1.5px solid var(--control-border);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .chip-btn:hover {
+        background: var(--selection);
+        border-color: var(--action);
+      }
+
+      .chip-btn[aria-pressed="true"] {
+        background: var(--action);
+        border-color: var(--action);
+        color: var(--surface);
+      }
+
+      /* Player Card */
+      .player-shell {
+        background: var(--surface);
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-panel);
+        padding: var(--space-6);
+        box-shadow: 0 2px 10px rgba(22, 60, 52, 0.06);
+      }
+
+      .entry-top {
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--divider);
+        margin-bottom: var(--space-4);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-subtle);
+        border: 1px solid var(--divider);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .entry-title {
+        font-family: var(--font-display);
+        font-size: clamp(26px, 3vw, 38px);
+        line-height: 1.15;
+        margin: var(--space-2) 0 var(--space-1);
+      }
+
+      .entry-fil {
+        font-family: var(--font-sans);
+        font-size: clamp(18px, 2vw, 22px);
+        font-weight: 600;
+        color: var(--action);
+        margin-left: var(--space-2);
+      }
+
+      .entry-def {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      /* Desktop two-column: Stage + Controls left, Selectors + Metadata right */
+      .player-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+        gap: var(--space-6);
+        align-items: start;
+      }
+
+      .stage-column,
+      .meta-column {
+        min-width: 0;
+      }
+
+      /* Concept caption OUTSIDE the signing frame */
+      .stage-caption-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        margin-bottom: var(--space-2);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .concept-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--status-submitted-bg);
+        border: 1px solid var(--status-submitted-border);
+        color: var(--status-submitted-ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* Unobstructed Signing Frame (no badges, no gradients, no crop, no mirror) */
+      .signing-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius-control);
+        border: 1px solid var(--divider);
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: var(--stage-slate);
+      }
+
+      .signing-stage[data-bg="ivory"] {
+        background: var(--stage-ivory);
+      }
+
+      /* Extra top headroom illustrates recommended Blender camera margin above head */
+      .signing-stage img {
+        display: block;
+        max-width: 100%;
+        max-height: 86%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        object-position: center bottom;
+      }
+
+      .signing-stage.tight-crop img {
+        max-height: 100%;
+      }
+
+      /* Optional framing guide (only when reviewer toggles it on) */
+      .framing-guide {
+        position: absolute;
+        inset: 6% 8% 0;
+        border: 1.5px dashed rgba(255, 255, 255, 0.55);
+        border-bottom: 0;
+        pointer-events: none;
+        display: none;
+      }
+
+      .signing-stage[data-bg="ivory"] .framing-guide {
+        border-color: rgba(22, 60, 52, 0.45);
+      }
+
+      .signing-stage.show-guide .framing-guide {
+        display: block;
+      }
+
+      /* Unavailable animation state */
+      .unavailable-stage {
+        padding: var(--space-8) var(--space-4);
+        background: var(--surface-subtle);
+        border: 1.5px dashed var(--control-border);
+        border-radius: var(--radius-control);
+        text-align: center;
+      }
+
+      .unavailable-stage h3 {
+        font-family: var(--font-display);
+        font-size: 20px;
+        margin: 0 0 var(--space-2);
+      }
+
+      .unavailable-stage p {
+        margin: 0 auto;
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 44ch;
+      }
+
+      /* Controls strictly BELOW the signing frame */
+      .controls-below {
+        margin-top: var(--space-3);
+        padding: var(--space-3);
+        background: var(--surface-subtle);
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-control);
+      }
+
+      .seek-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+
+      .seek-row input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        accent-color: var(--action);
+        cursor: pointer;
+      }
+
+      .time-readout {
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      .buttons-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      .transport-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .ctrl-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1.5px solid var(--control-border);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .ctrl-btn:hover {
+        background: var(--selection);
+        border-color: var(--action);
+      }
+
+      .ctrl-btn[aria-pressed="true"] {
+        background: var(--action);
+        border-color: var(--action);
+        color: var(--surface);
+      }
+
+      .speed-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        background: var(--surface);
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+      }
+
+      .speed-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        padding: 0 6px;
+      }
+
+      .speed-btn {
+        min-height: 40px;
+        min-width: 40px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .speed-btn[aria-pressed="true"] {
+        background: var(--action);
+        color: var(--surface);
+      }
+
+      /* Right Column: Separate Demonstration & Presenter + Metadata */
+      .section-block {
+        margin-bottom: var(--space-4);
+      }
+
+      .section-block:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: var(--space-2);
+      }
+
+      .choice-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .choice-btn {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: var(--radius-control);
+        border: 1.5px solid var(--control-border);
+        background: var(--surface);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      .choice-btn[aria-pressed="true"] {
+        background: var(--action);
+        border-color: var(--action);
+        color: var(--surface);
+      }
+
+      .choice-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        border-style: dashed;
+      }
+
+      .choice-title {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .choice-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .choice-btn[aria-pressed="true"] .choice-sub {
+        color: #e6f6ef;
+      }
+
+      .helper-note {
+        margin: var(--space-2) 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .meta-card {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+        margin: 0;
+        padding: var(--space-4);
+        background: var(--surface-subtle);
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-control);
+      }
+
+      .meta-card dt {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+
+      .meta-card dd {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--status-validated-border);
+        background: var(--status-validated-bg);
+        color: var(--status-validated-ink);
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      .status-badge[data-tone="submitted"] {
+        border-color: var(--status-submitted-border);
+        background: var(--status-submitted-bg);
+        color: var(--status-submitted-ink);
+      }
+
+      /* Backdrop Comparison Grid */
+      .comparison-section {
+        margin-top: var(--space-8);
+        background: var(--surface);
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-panel);
+        padding: var(--space-6);
+      }
+
+      .comparison-section h2 {
+        font-family: var(--font-display);
+        font-size: 22px;
+        margin: 0 0 var(--space-2);
+      }
+
+      .comparison-section > p {
+        margin: 0 0 var(--space-4);
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+
+      .compare-card {
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-control);
+        padding: var(--space-3);
+        background: var(--canvas);
+      }
+
+      .compare-card h3 {
+        font-size: 15px;
+        margin: 0 0 var(--space-2);
+      }
+
+      .compare-card p {
+        margin: var(--space-2) 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* Private Contributor Comparison Mockup */
+      .private-section {
+        margin-top: var(--space-8);
+        background: var(--surface);
+        border: 1.5px solid #9a6b15;
+        border-radius: var(--radius-panel);
+        padding: var(--space-6);
+      }
+
+      .private-badge {
+        display: inline-flex;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--status-submitted-bg);
+        border: 1px solid var(--status-submitted-border);
+        color: var(--status-submitted-ink);
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: var(--space-2);
+      }
+
+      .private-section h2 {
+        font-family: var(--font-display);
+        font-size: 22px;
+        margin: 0 0 var(--space-2);
+      }
+
+      .private-section > p {
+        margin: 0 0 var(--space-4);
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .source-placeholder {
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius-control);
+        border: 1.5px dashed var(--control-border);
+        background: #23302c;
+        color: #eaf2ee;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-4);
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .private-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-top: var(--space-4);
+      }
+
+      .btn-primary {
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: var(--radius-control);
+        border: 1.5px solid var(--action);
+        background: var(--action);
+        color: var(--surface);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Responsive down to 320 CSS px */
+      @media (max-width: 820px) {
+        .player-grid,
+        .compare-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .wrap {
+          padding: var(--space-3) var(--space-3) var(--space-6);
+        }
+
+        .player-shell,
+        .comparison-section,
+        .private-section {
+          padding: var(--space-3);
+        }
+
+        .meta-card {
+          grid-template-columns: minmax(0, 1fr);
+          padding: var(--space-3);
+        }
+
+        .buttons-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .transport-group {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .speed-group {
+          justify-content: space-between;
+        }
+
+        .speed-btn {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .choice-btn {
+          flex: 1 1 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="review-banner" aria-label="Concept review controls">
+        <h1>UGN.AI Presenter Player Concepts (Habi &amp; Aya)</h1>
+        <p>
+          Design-review mockups only. Live dictionary playback and data model in
+          <code>apps/web</code> are unchanged. All portrait stills are
+          AI-generated concepts and carry no intended FSL meaning.
+        </p>
+        <div class="review-controls">
+          <div class="control-cluster" role="group" aria-label="Eligibility state">
+            <span class="cluster-label">State:</span>
+            <button type="button" class="chip-btn" data-state="two" aria-pressed="true">
+              Two eligible presenters
+            </button>
+            <button type="button" class="chip-btn" data-state="one" aria-pressed="false">
+              One eligible presenter
+            </button>
+            <button type="button" class="chip-btn" data-state="none" aria-pressed="false">
+              No eligible animation
+            </button>
+          </div>
+          <div class="control-cluster" role="group" aria-label="Stage background">
+            <span class="cluster-label">Backdrop:</span>
+            <button type="button" class="chip-btn" data-bg="slate" aria-pressed="true">
+              Slate (#303439)
+            </button>
+            <button type="button" class="chip-btn" data-bg="ivory" aria-pressed="false">
+              Warm ivory (#F4EFE6)
+            </button>
+          </div>
+          <button type="button" class="chip-btn" id="toggle-guide" aria-pressed="false">
+            Show signing-space guide
+          </button>
+        </div>
+      </section>
+
+      <main class="player-shell" aria-labelledby="entry-heading">
+        <div class="entry-top">
+          <span class="pill">Greetings</span>
+          <h2 class="entry-title" id="entry-heading">
+            Hello <span class="entry-fil" lang="fil">Kumusta</span>
+          </h2>
+          <p class="entry-def">A greeting used when meeting someone.</p>
+        </div>
+
+        <div class="player-grid">
+          <div class="stage-column">
+            <div id="stage-active">
+              <div class="stage-caption-row">
+                <span class="concept-tag">Concept still · no FSL meaning</span>
+                <span id="stage-caption-text">Presenter: Habi · Slate stage</span>
+              </div>
+              <div class="signing-stage" id="signing-stage" data-bg="slate">
+                <img
+                  id="presenter-img"
+                  src="mockups/habi-slate-concept.png"
+                  alt="Concept still of Habi in upper-body signing framing. No FSL meaning."
+                />
+                <div class="framing-guide" aria-hidden="true"></div>
+              </div>
+
+              <div class="controls-below" role="region" aria-label="Playback controls">
+                <div class="seek-row">
+                  <input
+                    id="seek-slider"
+                    type="range"
+                    min="0"
+                    max="40"
+                    step="1"
+                    value="18"
+                    aria-label="Seek demonstration timeline"
+                  />
+                  <span class="time-readout" id="time-readout">0:01.8 / 0:04.0</span>
+                </div>
+                <div class="buttons-row">
+                  <div class="transport-group">
+                    <button type="button" class="ctrl-btn" id="btn-play" aria-pressed="false">
+                      Pause
+                    </button>
+                    <button type="button" class="ctrl-btn" id="btn-replay">
+                      Replay
+                    </button>
+                    <button type="button" class="ctrl-btn" id="btn-loop" aria-pressed="false">
+                      Loop
+                    </button>
+                  </div>
+                  <div class="speed-group" role="group" aria-label="Playback speed">
+                    <span class="speed-label" aria-hidden="true">Speed</span>
+                    <button type="button" class="speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+                    <button type="button" class="speed-btn" data-speed="0.75" aria-pressed="false">0.75×</button>
+                    <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1×</button>
+                    <button type="button" class="speed-btn" data-speed="1.25" aria-pressed="false">1.25×</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="stage-unavailable" class="unavailable-stage" hidden>
+              <h3>Animation unavailable</h3>
+              <p>
+                No eligible animated rendition is available for this demonstration yet.
+                The bilingual definition above remains available while fidelity checks are completed.
+                Private source recordings are never shown publicly.
+              </p>
+            </div>
+          </div>
+
+          <aside class="meta-column" aria-label="Demonstration and presenter options">
+            <div class="section-block">
+              <span class="section-label">Choose demonstration</span>
+              <div class="choice-list" role="group" aria-label="Choose demonstration">
+                <button type="button" class="choice-btn" data-demo="a" aria-pressed="true">
+                  <span class="choice-title">Sample A</span>
+                  <span class="choice-sub">Meeting a friend</span>
+                </button>
+                <button type="button" class="choice-btn" data-demo="b" aria-pressed="false">
+                  <span class="choice-title">Sample B</span>
+                  <span class="choice-sub">Greeting a group</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="section-block" id="presenter-block">
+              <span class="section-label">Presenter</span>
+              <div class="choice-list" role="group" aria-label="Presenter">
+                <button type="button" class="choice-btn" data-presenter="habi" aria-pressed="true">
+                  <span class="choice-title">Habi</span>
+                  <span class="choice-sub">Forest green</span>
+                </button>
+                <button type="button" class="choice-btn" data-presenter="aya" aria-pressed="false">
+                  <span class="choice-title">Aya</span>
+                  <span class="choice-sub">Deep teal</span>
+                </button>
+              </div>
+              <p class="helper-note" id="presenter-note">
+                Switching presenter keeps the same demonstration, contributor credit, and playback position.
+              </p>
+            </div>
+
+            <dl class="meta-card">
+              <div>
+                <dt>Context</dt>
+                <dd id="meta-context">Meeting a friend</dd>
+              </div>
+              <div>
+                <dt>Region</dt>
+                <dd id="meta-region">Sample A</dd>
+              </div>
+              <div>
+                <dt>Contributor</dt>
+                <dd>UGN.AI Studio</dd>
+              </div>
+              <div>
+                <dt>Linguistic review</dt>
+                <dd>
+                  <span class="status-badge" id="meta-status" data-tone="validated">
+                    Expert Validated
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </main>
+
+      <!-- Warm Ivory vs Slate Comparison -->
+      <section class="comparison-section" aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Background &amp; Framing Comparison (Concept Stills)</h2>
+        <p>
+          Comparing Slate (#303439, upper-right portrait backdrop) against Warm Ivory
+          (#F4EFE6, turnaround sheet backdrop) for hand, face, hair, and garment readability.
+          Dashed box indicates recommended Blender camera signing space (extra headroom above crown).
+        </p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3>Habi — Slate (#303439)</h3>
+            <div class="signing-stage show-guide" data-bg="slate">
+              <img src="mockups/habi-slate-concept.png" alt="Habi concept still on slate background" />
+              <div class="framing-guide" aria-hidden="true"></div>
+            </div>
+            <p>High contrast on palms and fingertips; dark forest-green shirt and black hair soften against dark slate.</p>
+          </div>
+          <div class="compare-card">
+            <h3>Habi — Warm Ivory (#F4EFE6)</h3>
+            <div class="signing-stage show-guide" data-bg="ivory">
+              <img src="mockups/habi-ivory-concept.png" alt="Habi concept still on warm ivory background" />
+              <div class="framing-guide" aria-hidden="true"></div>
+            </div>
+            <p>Crisp head, hair, brow, and shoulder silhouette; test fingertip contrast when hands move outside the torso.</p>
+          </div>
+          <div class="compare-card">
+            <h3>Aya — Slate (#303439)</h3>
+            <div class="signing-stage show-guide" data-bg="slate">
+              <img src="mockups/aya-slate-concept.png" alt="Aya concept still on slate background" />
+              <div class="framing-guide" aria-hidden="true"></div>
+            </div>
+            <p>Strong skin-to-background contrast; tied-back hair keeps brows clear, though outer hair contour blends slightly into slate.</p>
+          </div>
+          <div class="compare-card">
+            <h3>Aya — Warm Ivory (#F4EFE6)</h3>
+            <div class="signing-stage show-guide" data-bg="ivory">
+              <img src="mockups/aya-ivory-concept.png" alt="Aya concept still on warm ivory background" />
+              <div class="framing-guide" aria-hidden="true"></div>
+            </div>
+            <p>Clear separation for deep-teal shirt, face, and bun silhouette; warm daylight feel matches UGN.AI canvas.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Private Contributor Comparison Concept -->
+      <section class="private-section" aria-labelledby="private-heading">
+        <span class="private-badge">Private contributor preview only · Never public</span>
+        <h2 id="private-heading">Private Source-to-Animation Comparison (Concept)</h2>
+        <p>
+          Visible only to the contributor and specifically authorized reviewers. Viewers on public
+          dictionary pages only ever see the approved animated rendition.
+        </p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3>Private original recording</h3>
+            <div class="source-placeholder">
+              <strong>Private source video (restricted)</strong>
+              <span>Synchronized at 0:01.8 · Never published or used as fallback</span>
+            </div>
+          </div>
+          <div class="compare-card">
+            <h3>Public animation preview · Habi (Concept still)</h3>
+            <div class="signing-stage" data-bg="slate">
+              <img src="mockups/habi-slate-concept.png" alt="Private comparison preview of Habi concept still" />
+            </div>
+          </div>
+        </div>
+        <div class="private-actions">
+          <button type="button" class="btn-primary">Accept preview</button>
+          <button type="button" class="ctrl-btn">Retry conversion</button>
+          <button type="button" class="ctrl-btn">Record again</button>
+          <button type="button" class="ctrl-btn">Discard</button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const state = {
+        eligibility: "two",
+        bg: "slate",
+        presenter: "habi",
+        demo: "a",
+        paused: false,
+        loop: false,
+        speed: "1",
+        timeTenths: 18,
+      };
+
+      const DEMOS = {
+        a: { region: "Sample A", context: "Meeting a friend", status: "Expert Validated", tone: "validated" },
+        b: { region: "Sample B", context: "Greeting a group", status: "Community Submitted", tone: "submitted" },
+      };
+
+      function render() {
+        const stageActive = document.getElementById("stage-active");
+        const stageUnavail = document.getElementById("stage-unavailable");
+        const presenterBlock = document.getElementById("presenter-block");
+        const presenterNote = document.getElementById("presenter-note");
+        const img = document.getElementById("presenter-img");
+        const stage = document.getElementById("signing-stage");
+        const caption = document.getElementById("stage-caption-text");
+
+        const ayaBtn = document.querySelector('[data-presenter="aya"]');
+        const habiBtn = document.querySelector('[data-presenter="habi"]');
+
+        if (state.eligibility === "none") {
+          stageActive.hidden = true;
+          stageUnavail.hidden = false;
+          presenterBlock.hidden = true;
+        } else {
+          stageActive.hidden = false;
+          stageUnavail.hidden = true;
+          presenterBlock.hidden = false;
+          if (state.eligibility === "one") {
+            state.presenter = "habi";
+            ayaBtn.disabled = true;
+            ayaBtn.querySelector(".choice-sub").textContent = "Unavailable (in review)";
+            presenterNote.textContent =
+              "Only Habi has an eligible rendition for this demonstration. Aya is undergoing fidelity review.";
+          } else {
+            ayaBtn.disabled = false;
+            ayaBtn.querySelector(".choice-sub").textContent = "Deep teal";
+            presenterNote.textContent =
+              "Switching presenter keeps the same demonstration, contributor credit, and playback position.";
+          }
+        }
+
+        habiBtn.setAttribute("aria-pressed", String(state.presenter === "habi"));
+        ayaBtn.setAttribute("aria-pressed", String(state.presenter === "aya"));
+
+        stage.setAttribute("data-bg", state.bg);
+        const variant = state.bg === "ivory" ? "ivory" : "slate";
+        img.src = `mockups/${state.presenter}-${variant}-concept.png`;
+        img.alt = `Concept still of ${state.presenter === "habi" ? "Habi" : "Aya"} on ${state.bg} background. No FSL meaning.`;
+        caption.textContent = `Presenter: ${state.presenter === "habi" ? "Habi" : "Aya"} · ${state.bg === "ivory" ? "Warm ivory" : "Slate"} stage`;
+
+        const d = DEMOS[state.demo];
+        document.getElementById("meta-context").textContent = d.context;
+        document.getElementById("meta-region").textContent = d.region;
+        const badge = document.getElementById("meta-status");
+        badge.textContent = d.status;
+        badge.setAttribute("data-tone", d.tone);
+
+        const secs = (state.timeTenths / 10).toFixed(1);
+        document.getElementById("time-readout").textContent = `0:0${secs} / 0:04.0`;
+        document.getElementById("seek-slider").value = String(state.timeTenths);
+        document.getElementById("btn-play").textContent = state.paused ? "Play" : "Pause";
+        document.getElementById("btn-play").setAttribute("aria-pressed", String(state.paused));
+        document.getElementById("btn-loop").setAttribute("aria-pressed", String(state.loop));
+      }
+
+      document.querySelectorAll("[data-state]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.eligibility = btn.dataset.state;
+          document.querySelectorAll("[data-state]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-bg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.bg = btn.dataset.bg;
+          document.querySelectorAll("[data-bg]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+          render();
+        });
+      });
+
+      document.getElementById("toggle-guide").addEventListener("click", (e) => {
+        const next = e.currentTarget.getAttribute("aria-pressed") !== "true";
+        e.currentTarget.setAttribute("aria-pressed", String(next));
+        document.getElementById("signing-stage").classList.toggle("show-guide", next);
+      });
+
+      document.querySelectorAll("[data-demo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.demo = btn.dataset.demo;
+          document.querySelectorAll("[data-demo]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-presenter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.disabled) return;
+          state.presenter = btn.dataset.presenter;
+          render();
+        });
+      });
+
+      document.getElementById("seek-slider").addEventListener("input", (e) => {
+        state.timeTenths = Number(e.target.value);
+        render();
+      });
+
+      document.getElementById("btn-play").addEventListener("click", () => {
+        state.paused = !state.paused;
+        render();
+      });
+
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        state.timeTenths = 0;
+        state.paused = false;
+        render();
+      });
+
+      document.getElementById("btn-loop").addEventListener("click", () => {
+        state.loop = !state.loop;
+        render();
+      });
+
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = btn.dataset.speed;
+          document.querySelectorAll("[data-speed]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

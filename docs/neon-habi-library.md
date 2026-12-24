@@ -1,0 +1,11 @@
+# Neon assignment - private Habi reference library
+
+Owner requested every available source sign on the existing Habi model. This supersedes the UI loop. Read AGENTS.md, docs/avatars.md, research/ATTRIBUTION.md and docs/dictionary-inventory.md. Use local code only. No Blender, model edits, hosted changes, env access, uploads, commits or external transmission of media or landmarks.
+
+1. Implement the FSL-105 batch adapter first. Reuse local MediaPipe assets and the motion extractor with offline video decoding. Inventory every label, prefer train samples, leave test split untouched. Preserve source timing, dimensions, handedness and missing data. Write per-label files and resumable status under ignored research/experiments/habi-library/fsl-105. Keep provenance and technical rejection reasons. No fabricated motion or silent one-hand fallbacks.
+2. Integrate both datasets into a private local review gallery using existing Habi and SchoolboyRetargeter. Codex owns research/scripts/habi_transactional.py and research/experiments/habi-library/transactional-fsl. Each successful JSON there follows the existing schoolboy pack value shape. Keep dataset and label distinct. No automatic translation, merging, dictionary publication, coaching expansion or expert badges. Restrict preview to explicit local opt-in and loopback, never production. Keep raw originals outside public.
+3. Run representative playback tests then cover every available label. Report per-source counts, rejected labels, blockers and local review instructions. Require source rights, Deaf FSL review and Habi fidelity checks before release. Log work separately per AGENTS. Do not edit unrelated work or start another agent.
+
+## Current local inputs
+
+Read research/experiments/habi-library/fsl-105-queue.json for the 105 label IDs and 1,704 train paths relative to research/datasets/fsl-105. Rebuild from labels.csv and train.csv if needed. The 426 test clips are excluded. Read transactional-fsl/_manifest.json in the same experiment folder for 23 candidate tracks. AGAIN, CARD and HOW_MANY lack a complete eligible track. Investigate missing joints without dropping observed hands. The rig check established finite transforms only. Start with a small playback sample before scaling.

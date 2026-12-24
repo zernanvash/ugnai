@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "ugnai-eval-manifest-v1",
+  "syntheticExample": true,
+  "notice": "FICTIONAL EXAMPLE ONLY. Not real participant data. Refused by --validate and --evaluate by design.",
+  "protocol": {
+    "frozenConfigVersion": "ugnai-recognition-v3.0.0",
+    "referenceBankId": "fictional-example-ref-bank-v1",
+    "concepts": ["hello", "thanks", "one", "two", "three"],
+    "requiredControls": ["static_palm", "similar_number", "two_handed"]
+  },
+  "cohortSeparation": {
+    "method": "documented_disjoint_cohorts",
+    "evidenceRef": "off-repo-fictional-example-cohort-log-000",
+    "referenceSignerGroups": ["ref_group_01", "ref_group_02"],
+    "developmentSignerGroups": ["dev_archive_transactional_v2", "dev_archive_fsl105_v2"],
+    "evaluationSignerGroups": ["eval_group_A", "eval_group_B"]
+  },
+  "referenceBank": [
+    {
+      "sampleId": "ref_hello_01",
+      "signerGroupId": "ref_group_01",
+      "conceptId": "hello",
+      "relPath": "clips/ref_hello_01.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "ref_thanks_01",
+      "signerGroupId": "ref_group_01",
+      "conceptId": "thanks",
+      "relPath": "clips/ref_thanks_01.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "ref_one_01",
+      "signerGroupId": "ref_group_02",
+      "conceptId": "one",
+      "relPath": "clips/ref_one_01.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "ref_two_01",
+      "signerGroupId": "ref_group_02",
+      "conceptId": "two",
+      "relPath": "clips/ref_two_01.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "ref_three_01",
+      "signerGroupId": "ref_group_02",
+      "conceptId": "three",
+      "relPath": "clips/ref_three_01.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "landmarkContract": "pre-ik-normalized-v1"
+    }
+  ],
+  "evaluationSamples": [
+    {
+      "sampleId": "eval_hello_A1",
+      "signerGroupId": "eval_group_A",
+      "expectedConcept": "hello",
+      "controlCategory": null,
+      "relPath": "clips/eval_hello_A1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_thanks_A1",
+      "signerGroupId": "eval_group_A",
+      "expectedConcept": "thanks",
+      "controlCategory": null,
+      "relPath": "clips/eval_thanks_A1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "variant_flagged_for_review",
+      "uncertaintyFlag": true,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_one_A1",
+      "signerGroupId": "eval_group_A",
+      "expectedConcept": "one",
+      "controlCategory": null,
+      "relPath": "clips/eval_one_A1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_two_B1",
+      "signerGroupId": "eval_group_B",
+      "expectedConcept": "two",
+      "controlCategory": null,
+      "relPath": "clips/eval_two_B1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_three_B1",
+      "signerGroupId": "eval_group_B",
+      "expectedConcept": "three",
+      "controlCategory": null,
+      "relPath": "clips/eval_three_B1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "expert_reviewed",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_ctrl_palm_B1",
+      "signerGroupId": "eval_group_B",
+      "expectedConcept": null,
+      "controlCategory": "static_palm",
+      "relPath": "clips/eval_ctrl_palm_B1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "control_verified",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_ctrl_num_B1",
+      "signerGroupId": "eval_group_B",
+      "expectedConcept": null,
+      "controlCategory": "similar_number",
+      "relPath": "clips/eval_ctrl_num_B1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "control_verified",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    },
+    {
+      "sampleId": "eval_ctrl_twohand_B1",
+      "signerGroupId": "eval_group_B",
+      "expectedConcept": null,
+      "controlCategory": "two_handed",
+      "relPath": "clips/eval_ctrl_twohand_B1.json",
+      "sourceProvenance": "fictional-example-only",
+      "evaluationAuthorized": true,
+      "permissionStatus": "active",
+      "variantReviewStatus": "control_verified",
+      "uncertaintyFlag": false,
+      "landmarkContract": "pre-ik-normalized-v1"
+    }
+  ]
+}

@@ -1,8 +1,13 @@
 # Technical proposals
 
+The [avatar pipeline](avatar-rig.md) brings motion reconstruction forward
+for feasibility testing. It can transfer a performance without predicting
+its vocabulary label. Recognition and practice assessment remain separate.
+
 [Index](README.md) · [Research](research.md) · [Governance](governance.md)
 
-**Status** — Candidates from the initial handout. No stack or schema has been adopted.
+**Status** — The [architecture draft](architecture.md) narrows these candidates
+for the first milestone. No stack or schema has been adopted.
 
 | Area | Candidates |
 | --- | --- |

@@ -32,3 +32,30 @@ public viewing without agreeing to model training. Track each purpose separately
 **Start with the web.** A browser experience can serve desktop and mobile
 users while avoiding simultaneous maintenance of native clients. The
 [technology choices](technology.md) remain proposals.
+
+## D06
+
+**Keep original recordings private for the first avatar release.** The owner
+wants a consistent public presentation that conceals the recorded face and
+surroundings. Publish eligible animations only. A failed conversion cannot
+fall back to raw footage. A future opt-in for sharing originals is deferred.
+See [the contribution journey](avatars.md#contribution-journey).
+
+## D07
+
+**Design two original presenters with a shared rig specification.** The owner
+chose one male and one female character. Reuse motion while checking fidelity
+on each model. The [art direction, names and tools](avatar-rig.md) are proposals.
+
+## D08
+
+**Reserve personal avatar creation for a later phase.** The owner envisions
+game-style onboarding where users choose and customize their own character.
+Keep [profile identity and dictionary presentation](avatars.md#two-uses-for-a-character)
+independent. This direction does not expand the current frontend assignment.
+
+## D09
+
+**Put the FSL dictionary and guided camera practice first.** On 2026-12-20 the owner chose Filipino beginners of all ages, including children, and a broad browsable collection with a smaller set of camera-enabled signs. A learner chooses a category and concept, watches an example and tries it on camera. Use the playful discovery of older educational Windows programs as inspiration. Preserve the course platform as under development. This supersedes the camera-free prototype priority in [the earlier handoff](logs/2026-12-18-31-prioritize-camera-free-learning.md).
+
+See the [prototype plan](dictionary-practice.md). In follow-up answers the owner selected an illustrated Filipino neighborhood with equivalent list and search, live framing tips followed by a single movement tip, and a trial of the downloaded references with the existing Habi avatar without Blender. Specific signs, thresholds and reference permissions require further review. This is a product direction from the owner, with no claim of community validation.

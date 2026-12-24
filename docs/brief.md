@@ -23,6 +23,13 @@ The [dictionary](dictionary.md) is the foundation. Its value comes from
 documenting variation and showing what reviewers have verified. Involve Deaf
 communities and FSL educators as co-designers from the outset.
 
+The owner's follow-up direction adds [two signing avatars](avatars.md).
+Contributors provide private performances. Learners would see approved
+animated renditions while the dictionary preserves the original signer's
+region, context, and chosen attribution. The [feasibility pilot](avatar-pilot.md)
+must establish whether both characters preserve meaning. Personal character
+creation is a future feature.
+
 Longer-term possibilities include lessons, quizzes, personalized review,
 camera practice, offline access, and permissioned research exports.
 The [technical proposals](technology.md) remain open to revision.
