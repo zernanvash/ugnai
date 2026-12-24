@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UGN.AI · Hand motion study</title>
+<style>
+body{background:#f6f7f2;color:#173f38;font:16px/1.5 system-ui;margin:4vh auto;width:min(1160px,94%)}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c6d4ce;padding-bottom:14px}
+strong{font-size:22px;letter-spacing:-1px}
+h1{font:normal clamp(30px,4vw,52px) Georgia;margin:22px 0 6px}
+p{margin:6px 0 18px;color:#47635c}
+button,select{border:1px solid #96aaa3;border-radius:9px;background:white;color:inherit;padding:10px 15px;font:inherit;cursor:pointer}
+button[aria-pressed=true],#play{background:#086750;color:white}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+figure{margin:0;background:#103734;border-radius:15px;overflow:hidden}
+figcaption{color:white;padding:15px 18px 0;font-weight:600}
+canvas{width:100%;display:block}
+input{flex:1;min-width:120px;accent-color:#086750}
+output{font-variant-numeric:tabular-nums}
+footer{margin-top:20px;font-size:14px;color:#48645f}
+@media(max-width:650px){section{grid-template-columns:1fr 1fr}figure:first-child{grid-column:span 2;width:60%;margin:auto}figcaption{padding:8px;font-size:13px}}
+</style>
+<header><strong>UGN.AI</strong> Private research · Unverified motion</header>
+<h1>Hand motion comparison</h1>
+<p id="scope">Recorded landmarks and two scaled Blender rigs. No facial or body motion. Playback speed is illustrative.</p>
+<nav><button id="hello">Hello</button><button id="thanks">Thank You</button><span id="note"></span>
+<button id="smooth" aria-pressed="true">Smoothed</button><button id="raw" aria-pressed="false">Raw</button></nav>
+<section>
+<figure><figcaption id="caption">01 · Smoothed landmarks</figcaption><canvas></canvas></figure>
+<figure><figcaption>02 &nbsp; Habi</figcaption><canvas></canvas></figure>
+<figure><figcaption>03 &nbsp; Aya</figcaption><canvas></canvas></figure>
+</section>
+<nav><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button>
+<button id="next" aria-label="Next frame">+1</button>
+<input type="range" aria-label="Frame" min="1" max="75" value="1"><output></output>
+<select aria-label="Playback rate"><option value="6">6 fps</option><option value="12">12 fps</option><option selected value="24">24 fps</option></select></nav>
+<footer>Adapted from Columna &amp; Cardano, Transactional Filipino Sign Language Dataset ·
+doi:10.17632/jdyrr7cm4z.2 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+Recentered, scaled and retargeted. Smoothed uses seven adjacent frames. Hand sides are provisional. Wrist depth is unavailable.</footer>
+<script type="module">
+import * as T from "data:text/javascript;base64,BUNDLE_HERE";
+const data = DATA_HERE;
+const $ = q => document.querySelector(q);
+const slider=$("input"), play=$("#play");
+const views = [...document.querySelectorAll("canvas")].map(canvas=>{
+  const renderer=new T.WebGLRenderer({canvas,antialias:true});
+  renderer.setSize(560,560,false);
+  renderer.setClearColor(0x103734);
+  const camera=new T.OrthographicCamera(-1,1,1,-1,1,3000);
+  camera.position.set(0,-1500,0);
+  camera.up.set(0,0,1);
+  camera.lookAt(0,0,0);
+  return {renderer,camera};
+});
+let trial, timer, raw=false, position=0;
+function stop(){cancelAnimationFrame(timer);timer=null;play.textContent="Play"}
+function choose(key){
+  stop();
+  trial=data[key];
+  if(trial.hands.pose){
+    $("h1").textContent=document.title="Upper body comparison";
+    $("#scope").textContent="Estimated depth and timing. Smoothed locks arm lengths and adjusts elbows. No facial expressions.";
+  }
+  $("#hello").setAttribute("aria-pressed",key==="HELLO");
+  $("#thanks").setAttribute("aria-pressed",key==="THANK_YOU");
+  $("#note").textContent=key==="HELLO"?"One tracked hand":"Two tracked hands";
+  const extent=Math.max(...Object.values(trial.raw).flat(2).flatMap(p=>[Math.abs(p[0]),Math.abs(p[2])]))+(trial.hands.pose?105:55);
+  for(const v of views){
+    v.scene?.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+    v.scene=new T.Scene();
+    v.scene.add(new T.HemisphereLight(0xfffaf0,0xd0e3ff,1.7));
+    const lamp=new T.DirectionalLight(0xfff6ee,2.1);
+    lamp.position.set(-3,-5,5); v.scene.add(lamp);
+    Object.assign(v.camera,{left:-extent,right:extent,top:extent,bottom:-extent});
+    v.camera.updateProjectionMatrix();
+  }
+  for(const m of trial.meshes){
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(m.vertices,3));
+    g.setIndex(m.indices);g.computeVertexNormals();
+    m.object=new T.Mesh(g,new T.MeshStandardMaterial({color:new T.Color(...m.color),side:T.DoubleSide}));
+    m.object.matrixAutoUpdate=false;
+    views[1+m.rig].scene.add(m.object);
+  }
+  trial.tracks={};
+  for(const side of Object.keys(trial.hands)){
+    const pose=side==="pose";
+    const edges=pose?[7,2,2,0,0,5,5,8,9,10,11,12,11,13,13,15,12,14,14,16]:[0,1,0,5,0,9,0,13,0,17,5,9,9,13,13,17];
+    if(!pose)for(let j=1;j<21;j++)if(j%4)edges.push(j,j+1);
+    const color=pose?0xb4cfd9:side==="L"?0x89f5bc:0xffce7a;
+    const attr=new T.BufferAttribute(new Float32Array(trial.hands[side][0].length*3),3);
+    trial.tracks[side]=attr;
+    const lines=new T.LineSegments(new T.BufferGeometry().setAttribute("position",attr).setIndex(edges),new T.LineBasicMaterial({color}));
+    const dots=new T.Points(new T.BufferGeometry().setAttribute("position",attr),new T.PointsMaterial({color,size:8,sizeAttenuation:false}));
+    lines.frustumCulled=dots.frustumCulled=false;
+    views[0].scene.add(lines,dots);
+  }
+  draw(0);
+}
+const target=new T.Object3D();
+function draw(time){
+  position=time;
+  const frame=Math.floor(time), next=Math.min(frame+1,74), t=time-frame;
+  slider.value=Math.round(time)+1;
+  $("output").textContent=slider.value.padStart(2,"0")+" / 75";
+  for(const [side,attr] of Object.entries(trial.tracks)){
+    const frames=(raw?trial.raw:trial.hands)[side];
+    for(let i=0;i<attr.count;i++)for(let j=0;j<3;j++)
+      attr.array[i*3+j]=T.MathUtils.lerp(frames[frame][i][j],frames[next][i][j],t);
+    attr.needsUpdate=true;
+  }
+  for(const m of trial.meshes){
+    const frames=raw?m.raw:m.frames, obj=m.object;
+    obj.matrix.set(...frames[frame]);
+    if(t){
+      obj.matrix.decompose(obj.position,obj.quaternion,obj.scale);
+      target.matrix.set(...frames[next]).decompose(target.position,target.quaternion,target.scale);
+      obj.position.lerp(target.position,t);
+      obj.scale.lerp(target.scale,t);
+      obj.quaternion.slerp(target.quaternion,t);
+      obj.updateMatrix();
+    }
+    obj.matrixWorldNeedsUpdate=true;
+  }
+  for(const v of views)v.renderer.render(v.scene,v.camera);
+}
+function mode(isRaw){
+  raw=isRaw;
+  $("#raw").setAttribute("aria-pressed",raw);
+  $("#smooth").setAttribute("aria-pressed",!raw);
+  $("#caption").textContent=raw?"01 · Raw landmarks":"01 · Smoothed landmarks";
+  draw(position);
+}
+$("#raw").onclick=()=>mode(true);
+$("#smooth").onclick=()=>mode(false);
+function start(){
+  stop();
+  if(position>=74)draw(0);
+  play.textContent="Pause";
+  let last=performance.now();
+  function tick(now){
+    draw(Math.min(74,position+Math.max(0,now-last)*Number($("select").value)/1000));
+    last=now;
+    if(position>=74)stop();
+    else timer=requestAnimationFrame(tick);
+  }
+  timer=requestAnimationFrame(tick);
+}
+play.onclick=()=>timer?stop():start();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+$("#hello").onclick=()=>choose("HELLO");
+$("#thanks").onclick=()=>choose("THANK_YOU");
+slider.oninput=()=>{stop();draw(+slider.value-1)};
+$("#next").onclick=()=>{stop();draw(+slider.value%75)};
+$("#prev").onclick=()=>{stop();draw((+slider.value+73)%75)};
+choose("HELLO");
+</script></html>
