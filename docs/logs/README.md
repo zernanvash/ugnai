@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-01-07-gate-front-camera-in-android-practice · Gate front camera in Android practice](2027-01-01-07-gate-front-camera-in-android-practice.md) | Camera opened and released on AVD |
 | [2027-01-01-06-reproduce-android-probe-and-audit-local-inventory · Reproduce Android probe and audit local inventory](2027-01-01-06-reproduce-android-probe-and-audit-local-inventory.md) | Baseline installed, launch timed out |
 | [2027-01-01-05-animate-habi-in-android-probe · Animate Habi in Android probe](2027-01-01-05-animate-habi-in-android-probe.md) | Synthetic Habi playback tested, hardware pending |
 | [2027-01-01-04-build-isolated-android-device-probe · Build isolated Android device probe](2027-01-01-04-build-isolated-android-device-probe.md) | Android 14 emulator install passed, phone pending |

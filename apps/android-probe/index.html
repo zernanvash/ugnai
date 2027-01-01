@@ -5,8 +5,11 @@
 body{margin:20px auto;padding:0 20px;max-width:480px;font:16px system-ui;color:#153c44;background:#f6faf8}
 input,button,select{font:inherit;padding:12px;border:1px solid #678;border-radius:12px}
 button{background:#126459;color:white}canvas{display:block;width:100%;border-radius:18px;background:#dcf2ec}
+video:not([hidden]){display:block;width:100%;transform:scaleX(-1)}
+button:disabled{opacity:.65}
 </style>
 <strong>UGN.AI / Device test</strong>
+<main id=watch>
 <h1>Find a word</h1>
 <label>Try Hello or Kumusta<br><input type=search id=query size=18></label>
 <p id=result aria-live=polite>Hello / Kumusta</p>
@@ -18,7 +21,19 @@ button{background:#126459;color:white}canvas{display:block;width:100%;border-rad
 <button id=turn disabled>Rotate</button>
 <select id=speed aria-label="Playback speed"><option value="1">1x</option><option value=".5">0.5x</option></select>
 <label><input type=checkbox id=loop> Loop</label>
+<p><button id=practice>Camera practice</button></p>
+</main>
+<section id=panel hidden>
+<h1>Camera practice</h1>
+<p>Optional. Use the front camera to check your framing. Images stay on this device, are never saved or sent, and are not scored.</p>
+<button id=start>Start Camera</button>
+<button id=stop hidden>Stop Camera</button>
+<button id=back>Back to Habi</button>
+<p role=status id=message></p>
+<video hidden id=preview playsinline muted></video>
+</section>
 <script type=importmap>{"imports":{"three":"./build/three.module.js"}}</script>
+<script type=module src="./practice.js"></script>
 <script>
 const byId = id => document.getElementById(id);
 byId('query').oninput = e => {
@@ -88,6 +103,7 @@ try {
   document.addEventListener('visibilitychange', () => document.hidden ? pause() : draw());
   window.addEventListener('pagehide', pause);
   window.addEventListener('blur', pause);
+  window.addEventListener('practice', pause);
   draw();
   report('Habi rendered in ' + Math.round(performance.now()) + ' ms');
   play.disabled = seek.disabled = byId('turn').disabled = false;

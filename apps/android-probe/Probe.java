@@ -8,6 +8,33 @@ import java.io.IOException;
 public final class Probe extends Activity {
     private static final String ROOT = "https://appassets.androidplatform.net/";
     private WebView view;
+    private static final String CAMERA = android.Manifest.permission.CAMERA;
+    private static final int CAMERA_REQUEST = 17;
+    private PermissionRequest pending;
+    private boolean resumed, asking;
+
+    private boolean allowed(PermissionRequest request) {
+        String[] resources = request.getResources();
+        return ROOT.equals(request.getOrigin().toString()) && (ROOT + "index.html").equals(view.getUrl())
+            && resources.length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0]);
+    }
+
+    private void resolve(boolean accept) {
+        PermissionRequest request = pending;
+        pending = null;
+        if (request == null) return;
+        if (accept && allowed(request) && checkSelfPermission(CAMERA) == 0)
+            request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        else request.deny();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code != CAMERA_REQUEST) return;
+        asking = false;
+        if (results.length != 1 || results[0] != 0) resolve(false);
+        else if (resumed) resolve(true);
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -20,6 +47,23 @@ public final class Probe extends Activity {
         view.getSettings().setJavaScriptEnabled(true);
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setAllowContentAccess(false);
+        view.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                if (!resumed || asking || pending != null || !allowed(request)) {
+                    request.deny();
+                    return;
+                }
+                pending = request;
+                if (checkSelfPermission(CAMERA) == 0) resolve(true);
+                else {
+                    asking = true;
+                    requestPermissions(new String[]{CAMERA}, CAMERA_REQUEST);
+                }
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pending == request) pending = null;
+            }
+        });
         view.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
                 return true;
@@ -40,7 +84,24 @@ public final class Probe extends Activity {
         view.loadUrl(ROOT + "index.html");
     }
 
-    @Override protected void onPause() { view.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); view.onResume(); }
-    @Override protected void onDestroy() { view.destroy(); super.onDestroy(); }
+    private void release() {
+        resolve(false);
+        view.evaluateJavascript("window.stopPractice?.()", null);
+    }
+
+    @Override protected void onPause() {
+        resumed = false;
+        // The Android permission dialog itself pauses the Activity.
+        if (!asking) release();
+        view.onPause();
+        super.onPause();
+    }
+    @Override protected void onStop() { release(); super.onStop(); }
+    @Override protected void onResume() {
+        super.onResume();
+        resumed = true;
+        view.onResume();
+        if (!asking) resolve(true);
+    }
+    @Override protected void onDestroy() { resolve(false); view.destroy(); super.onDestroy(); }
 }

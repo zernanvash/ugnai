@@ -16,7 +16,7 @@ This is the only active task list. Ready means work can begin. Waiting names a d
 
 | ID | State | Lead | Task and evidence required |
 | --- | --- | --- | --- |
-| A01 | [Synthetic playback tested, phone pending](docs/logs/2027-01-01-05-animate-habi-in-android-probe.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
+| A01 | [Camera lifecycle on AVD, phone pending](docs/logs/2027-01-01-07-gate-front-camera-in-android-practice.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
 | A02 | [Review pending](docs/logs/2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md) | Owner + reviewer liaison | Inventory pilot candidates, starting with Hello. Identify the source, permitted audience, license and signer permissions, attribution, variant and reviewers. Record only aggregate status and blockers here. |
 | A03 | Waiting for A01 | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
 | A04 | Waiting for A03 | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |

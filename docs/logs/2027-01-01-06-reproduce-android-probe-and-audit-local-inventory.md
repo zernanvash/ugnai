@@ -21,3 +21,4 @@ Early install before package service failed. After retry, am start -W -S -n tech
 node apps/web/scripts/dictionary-inventory.mjs counted 53 concepts. Private manifest entries with selectedSample total 131, alternateSamples lengths total 456 (587 combined), candidateSamples lengths total 2811. These counts establish neither evaluation nor clearance. Recheck playback and camera on hardware.
 
 ## Follow-ups
+- [2027-01-01-07-gate-front-camera-in-android-practice · Gate front camera in Android practice](2027-01-01-07-gate-front-camera-in-android-practice.md)

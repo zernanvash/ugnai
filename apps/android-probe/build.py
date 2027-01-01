@@ -24,7 +24,8 @@ for name in ["build/three.module.js", "build/three.core.js", "examples/jsm/loade
     target = assets / name
     target.parent.mkdir(parents=True, exist_ok=True)
     copyfile(three / name, target)
-copyfile(src / "index.html", assets / "index.html")
+for name in ["index.html", "practice.js"]:
+    copyfile(src / name, assets / name)
 copyfile(web / "public/lab/UGNAI-Habi.glb", assets / "Habi.glb")
 command("javac", "--release", "8", "-classpath", platform, "-d", ".", src / "Probe.java")
 command("java", "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8", "--min-api", 30,
