@@ -46,6 +46,11 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-01-06-reproduce-android-probe-and-audit-local-inventory · Reproduce Android probe and audit local inventory](2027-01-01-06-reproduce-android-probe-and-audit-local-inventory.md) | Baseline installed, launch timed out |
+| [2027-01-01-05-animate-habi-in-android-probe · Animate Habi in Android probe](2027-01-01-05-animate-habi-in-android-probe.md) | Synthetic Habi playback tested, hardware pending |
+| [2027-01-01-04-build-isolated-android-device-probe · Build isolated Android device probe](2027-01-01-04-build-isolated-android-device-probe.md) | Android 14 emulator install passed, phone pending |
+| [2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance · Assess Android pilot feasibility and Hello clearance](2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md) | Device trial blocked, Hello clearance pending |
+| [2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking · Prioritize core phone release and consolidate delivery tracking](2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) | Android scope and weekly plan recorded |
 | [2026-12-24-08-make-git-sync-automatic-at-task-completion · Make Git sync automatic at task completion](2026-12-24-08-make-git-sync-automatic-at-task-completion.md) | Agent workflow documented |
 | [2026-12-24-07-build-smart-habi-inspection-and-section-replay · Build Smart Habi inspection and section replay](2026-12-24-07-build-smart-habi-inspection-and-section-replay.md) | Inspection and section playback verified |
 | [2026-12-24-06-set-up-repeatable-git-checkpoints-and-remote-verification · Set up repeatable Git checkpoints and remote verification](2026-12-24-06-set-up-repeatable-git-checkpoints-and-remote-verification.md) | Workflow tested locally, GitHub sync pending |

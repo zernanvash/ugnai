@@ -1,0 +1,95 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UGN.AI device test</title>
+<style>
+body{margin:20px auto;padding:0 20px;max-width:480px;font:16px system-ui;color:#153c44;background:#f6faf8}
+input,button,select{font:inherit;padding:12px;border:1px solid #678;border-radius:12px}
+button{background:#126459;color:white}canvas{display:block;width:100%;border-radius:18px;background:#dcf2ec}
+</style>
+<strong>UGN.AI / Device test</strong>
+<h1>Find a word</h1>
+<label>Try Hello or Kumusta<br><input type=search id=query size=18></label>
+<p id=result aria-live=polite>Hello / Kumusta</p>
+<p id=statusText role=status>Starting renderer...</p>
+<div id=stage></div>
+<p>Synthetic arm exercise. This is not an FSL sign.</p>
+<input id=seek type=range aria-label="Playback position" min=0 max=2400 step=1 value=0 disabled style="width:100%;padding:0;height:32px">
+<button id=play disabled>Play</button>
+<button id=turn disabled>Rotate</button>
+<select id=speed aria-label="Playback speed"><option value="1">1x</option><option value=".5">0.5x</option></select>
+<label><input type=checkbox id=loop> Loop</label>
+<script type=importmap>{"imports":{"three":"./build/three.module.js"}}</script>
+<script>
+const byId = id => document.getElementById(id);
+byId('query').oninput = e => {
+  byId('result').textContent = ['hello','kumusta'].some(word => word.includes(e.target.value.trim().toLowerCase()))
+    ? 'Hello / Kumusta' : 'No fixture found';
+};
+</script>
+<script type=module>
+const report = text => byId('statusText').textContent = text;
+try {
+  const T = await import('three');
+  const {GLTFLoader} = await import('./examples/jsm/loaders/GLTFLoader.js');
+  const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(36, 1, 0.01, 100);
+  const {scene:model} = await new GLTFLoader().loadAsync('./Habi.glb');
+  const bounds = new T.Box3().setFromObject(model);
+  model.position.sub(bounds.getCenter(new T.Vector3()));
+  camera.position.z = bounds.getSize(new T.Vector3()).length() * 1.7;
+  scene.add(model, new T.HemisphereLight(0xffffff, 0xe7e7ff, 2.4));
+  renderer.setSize(480,480,false);
+  byId('stage').append(renderer.domElement);
+  const arms = ['Left', 'Right'].map((side, index) => {
+    const bone = model.getObjectByName('mixamorig' + side + 'Arm');
+    if (!bone?.isBone) throw new Error('Missing ' + side + ' upper arm');
+    // Convert the front-facing rotation axis into the bone parent's rest space.
+    const axis = new T.Vector3(0, 0, index ? -1 : 1)
+      .applyQuaternion(bone.parent.getWorldQuaternion(new T.Quaternion()).invert());
+    return {bone, axis, rest: bone.quaternion.clone()};
+  });
+  const seek = byId('seek'), play = byId('play');
+  const duration = Number(seek.max);
+  let position = 0, last = 0, request = null;
+  function draw() {
+    const edge = Math.min(position, duration - position);
+    const t = Math.min(1, edge / 450);
+    const angle = t*t*(3-2*t) * (0.65 - 0.25*Math.sin(Math.PI*position/duration)**2);
+    for (const {bone, axis, rest} of arms) {
+      bone.quaternion.setFromAxisAngle(axis, angle).multiply(rest);
+    }
+    renderer.render(scene, camera);
+    seek.value = position;
+  }
+  function pause() {
+    if (request !== null) cancelAnimationFrame(request);
+    request = null;
+    play.textContent = position === duration ? 'Replay' : 'Play';
+  }
+  function tick(now) {
+    position += Math.max(0, now-last) * Number(byId('speed').value);
+    last = now;
+    if (byId('loop').checked) position %= duration;
+    position = Math.min(position, duration);
+    draw();
+    if (position === duration) pause();
+    else request = requestAnimationFrame(tick);
+  }
+  play.onclick = () => {
+    if (request !== null) return pause();
+    if (position === duration) position = 0;
+    last = performance.now();
+    play.textContent = 'Pause';
+    request = requestAnimationFrame(tick);
+  };
+  seek.oninput = () => { position = Number(seek.value); pause(); draw(); };
+  byId('turn').onclick = () => { scene.rotation.y += Math.PI / 4; draw(); };
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : draw());
+  window.addEventListener('pagehide', pause);
+  window.addEventListener('blur', pause);
+  draw();
+  report('Habi rendered in ' + Math.round(performance.now()) + ' ms');
+  play.disabled = seek.disabled = byId('turn').disabled = false;
+} catch (error) { report('Renderer failed: ' + error.message); }
+</script>

@@ -1,0 +1,21 @@
+# UGN.AI Android device test
+
+Internal engineering build only. Android 11 or later and a current WebView are needed. This tests an offline WebView, one hardcoded bilingual lookup and rendering the original Habi mesh with Three.js. Rotate changes the view by 45 degrees. Play runs a 2.4 second synthetic shoulder exercise with 0.45 second rest transitions. Scrubbing pauses playback. Check Replay, Loop and half speed (4.8 seconds), then background the player during a loop and confirm it returns paused. There is no sign animation, production dictionary, account, network permission or camera permission.
+
+## Reproduce on Windows
+
+Use the installed web dependencies, Python 3, JDK 24, Android SDK platform 35 and Build Tools 36.0.0. From the repository root run the following in PowerShell. Select the intended test device explicitly.
+
+```powershell
+python apps/android-probe/build.py
+adb -s <serial> install -r .cache/android/probe.apk
+adb -s <serial> shell am start -W -S -n tech.ugnai.probe/.Probe
+```
+
+Keep the generated debug key and APK local. Use the same key for update tests. Never use this key for release.
+
+## Device observations
+
+Record Android and WebView versions and whether the device is physical or emulated. Compare Android launch time with the separate in-page render timer. Confirm the mesh appears, rotate it, background the app and return. Enter Kumusta and Hello separately. Both should show Hello / Kumusta. An unrelated term should show No fixture found.
+
+If rendering fails, record the visible message and verify WebGL 2 availability. A pass only establishes basic rendering. Next compare actual playback on the web and inside Android using a permitted fixture. Camera lifecycle testing needs a separate opt-in build.

@@ -2,7 +2,7 @@
 
 [Index](README.md) · [Open questions](research.md)
 
-The following directions come from the project owner on 2026-12-16.
+The initial directions came from the owner on 2026-12-16. Later entries record their own dates.
 They record project intent. Community endorsement remains undocumented.
 
 ## D01
@@ -59,3 +59,9 @@ independent. This direction does not expand the current frontend assignment.
 **Put the FSL dictionary and guided camera practice first.** On 2026-12-20 the owner chose Filipino beginners of all ages, including children, and a broad browsable collection with a smaller set of camera-enabled signs. A learner chooses a category and concept, watches an example and tries it on camera. Use the playful discovery of older educational Windows programs as inspiration. Preserve the course platform as under development. This supersedes the camera-free prototype priority in [the earlier handoff](logs/2026-12-18-31-prioritize-camera-free-learning.md).
 
 See the [prototype plan](dictionary-practice.md). In follow-up answers the owner selected an illustrated Filipino neighborhood with equivalent list and search, live framing tips followed by a single movement tip, and a trial of the downloaded references with the existing Habi avatar without Blender. Specific signs, thresholds and reference permissions require further review. This is a product direction from the owner, with no claim of community validation.
+
+## D10
+
+**Ship the core Android pilot first.** On 1 January 2027 the owner selected an installable Android app for pilot testers, then Google Play. Keep dictionary discovery, Habi demonstrations and a small camera practice pilot together. Use flexible weekly checkpoints and postpone miscellaneous features. This advances the phone milestone beyond the web-first stage in D05 and retains the learner journey in D09.
+
+The [release plan](development-plan.md) proposes a schedule and acceptance checks. The platform technology, vocabulary release set, hosting, approval dates and store launch remain open. This decision grants no data rights and records no community endorsement.
