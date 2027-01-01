@@ -1,5 +1,6 @@
 """Windows SDK-only build for the local Android feasibility trial."""
 import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from shutil import copyfile
 from subprocess import run
@@ -11,7 +12,9 @@ sdk = Path(os.getenv("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Andr
 tools = sdk / "build-tools/36.0.0"
 platform = sdk / "platforms/android-35/android.jar"
 out = src.parents[1] / ".cache/android"
-assets = out / "assets"
+out.mkdir(parents=True, exist_ok=True)
+stage = TemporaryDirectory(dir=out)
+assets = Path(stage.name) / "assets"
 three = web / "node_modules/three"
 
 
@@ -24,14 +27,21 @@ for name in ["build/three.module.js", "build/three.core.js", "examples/jsm/loade
     target = assets / name
     target.parent.mkdir(parents=True, exist_ok=True)
     copyfile(three / name, target)
-for name in ["index.html", "practice.js"]:
+for name in ["index.html", "practice.js", "hands.js"]:
     copyfile(src / name, assets / name)
+vision = web / "node_modules/@mediapipe/tasks-vision"
+for name in ["vision_bundle.js", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm", "LICENSE", "NOTICE"]:
+    target = assets / "vision" / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(vision / name, target)
+copyfile(web / "public/mediapipe/models/hand_landmarker.task", assets / "hand.task")
 copyfile(web / "public/lab/UGNAI-Habi.glb", assets / "Habi.glb")
 command("javac", "--release", "8", "-classpath", platform, "-d", ".", src / "Probe.java")
 command("java", "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8", "--min-api", 30,
         "--lib", platform, *out.glob("tech/ugnai/probe/Probe*.class"))
 command(tools / "aapt2.exe", "link", "-I", platform, "--manifest", src / "AndroidManifest.xml",
         "-A", assets, "-o", "base.apk")
+stage.cleanup()
 with ZipFile(out / "base.apk") as base, ZipFile(out / "dex.apk", "w") as apk:
     for entry in base.infolist():
         apk.writestr(entry, base.read(entry))

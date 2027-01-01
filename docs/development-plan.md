@@ -8,6 +8,8 @@ On 1 January 2027 the owner chose an **installable Android app for pilot testers
 
 **Success means a beginner can complete one whole learning attempt on a phone without developer help.** Record whether each tester could find a word, understand the demonstration, open or decline the camera, finish an attempt and retry. Record where help was needed. Measure accessibility and comprehension separately from recognition performance.
 
+[A01 emulator evidence](logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) covers synthetic playback, front camera lifecycle and offline hand inference. The 8 January checkpoint still needs a physical phone comparison and A02 clearance review.
+
 ## First walkthrough
 
 1. Install and launch the pilot build. Browse without an account or camera prompt.

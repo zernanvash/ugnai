@@ -19,3 +19,11 @@ Keep the generated debug key and APK local. Use the same key for update tests. N
 Record Android and WebView versions and whether the device is physical or emulated. Compare Android launch time with the separate in-page render timer. Confirm the mesh appears, rotate it, background the app and return. Enter Kumusta and Hello separately. Both should show Hello / Kumusta. An unrelated term should show No fixture found.
 
 If rendering fails, record the visible message and verify WebGL 2 availability. A pass only establishes basic rendering. Next compare actual playback on the web and inside Android using a permitted fixture. Open Camera practice, read the notice and select Start Camera. Deny and retry, then allow. Verify Stop Camera, Home, Back to Habi and reopening without automatic capture. Run node --test apps/android-probe/*.test.mjs with Node 24.
+
+## Offline hand test
+
+Start Camera loads the bundled MediaPipe Tasks Vision 1.4.0 CPU hand model in a dedicated worker. The mirrored preview and dots share the uncropped video aspect ratio. Show one hand, then two. Move to each edge, leave the frame and return. Expect center guidance near an edge. The camera should turn off on Stop, Back to Habi, Home or rotation that recreates the activity. Resume requires an explicit tap.
+
+Expand Engineering diagnostics. Camera time includes any permission wait. Model time includes worker startup. FPS includes frame acquisition and transfer, latency measures the last inference only. The hand count fraction measures detection coverage. Handedness confidence describes left/right classification only. No numeric tracking probability or sign grade is inferred.
+
+On a physical phone record Android and WebView versions, cold and repeat timings, preview orientation and hand alignment in both orientations, lighting and dropout behavior, Stop responsiveness and app plus renderer memory across ten retries. Compare with Chrome on the same device before choosing a delivery architecture. Record only aggregate observations. See [emulator evidence](../../docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md).

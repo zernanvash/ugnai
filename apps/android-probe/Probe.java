@@ -72,6 +72,7 @@ public final class Probe extends Activity {
                 String url = request.getUrl().toString();
                 if (url.startsWith(ROOT) && !url.contains("..")) {
                     String mime = url.endsWith(".js") ? "text/javascript" :
+                        url.endsWith(".wasm") ? "application/wasm" :
                         url.endsWith(".html") ? "text/html" : "application/octet-stream";
                     try {
                         return new WebResourceResponse(mime, null, getAssets().open(url.substring(ROOT.length())));

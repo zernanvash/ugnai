@@ -1,6 +1,6 @@
 # UGN.AI | Android pilot workboard
 
-**Updated 1 January 2027 · Planning complete · Internal Android probe built**
+**Updated 1 January 2027 · Android camera and hand inference tested on emulator**
 
 [Release plan and weekly targets](docs/development-plan.md) · [Owner decision D10](docs/decisions.md#d10) · [Change history](docs/logs/README.md)
 
@@ -16,7 +16,7 @@ This is the only active task list. Ready means work can begin. Waiting names a d
 
 | ID | State | Lead | Task and evidence required |
 | --- | --- | --- | --- |
-| A01 | [Camera lifecycle on AVD, phone pending](docs/logs/2027-01-01-07-gate-front-camera-in-android-practice.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
+| A01 | [Offline inference on AVD, phone pending](docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
 | A02 | [Review pending](docs/logs/2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md) | Owner + reviewer liaison | Inventory pilot candidates, starting with Hello. Identify the source, permitted audience, license and signer permissions, attribution, variant and reviewers. Record only aggregate status and blockers here. |
 | A03 | Waiting for A01 | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
 | A04 | Waiting for A03 | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |
@@ -31,8 +31,8 @@ Review each Friday. Update the row, link the build or test log and move incomple
 
 | Review date | Evidence and outcome | Blocker or decision | Next action |
 | --- | --- | --- | --- |
-| 1 Jan 2027 | [Planning baseline](docs/logs/2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) · Web prototype only | Android route undecided. Pilot content clearance pending. | A01 and A02 |
-| 8 Jan 2027 | Pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
+| 1 Jan 2027 | [Planning baseline](docs/logs/2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) · [Android probe and camera evidence](docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Android route undecided. Pilot content clearance pending. | A01 and A02 |
+| 8 Jan 2027 | Pending physical phone and Chrome comparison | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
 
 ## Scope control
 

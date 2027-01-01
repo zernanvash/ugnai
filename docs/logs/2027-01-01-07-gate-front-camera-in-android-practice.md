@@ -21,3 +21,4 @@ Permission dialog hid WebView, initially showing a generic stopped message on de
 Recheck denial on the integrated build, then physical rotation, mirroring, privacy controls and lifecycle. No learner scoring.
 
 ## Follow-ups
+- [2027-01-01-08-measure-offline-hand-tracking-on-android · Measure offline hand tracking on Android](2027-01-01-08-measure-offline-hand-tracking-on-android.md)
