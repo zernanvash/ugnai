@@ -77,3 +77,15 @@ test('generated pose follows the shared Habi timeline and returns to rest', t =>
   assert.equal(arm.quaternion.z,0);
   assert.equal(arm.quaternion.w,1);
 });
+
+test('invalid rotations and duplicate bone tracks cannot ship', t => {
+  for (const change of [
+    {restQuaternions:[0,0,0,0]},
+    {quaternions:[0,0,0,1,0,0,0,2]},
+    {boneNames:['arm','arm'], restQuaternions:[0,0,0,1,0,0,0,1],
+      quaternions:Array(4).fill([0,0,0,1]).flat()}
+  ]) {
+    const {directory,entry} = fixture(t,change);
+    assert.throws(() => prepare([{id:'sample'}],[entry],directory,directory), /Malformed pose/);
+  }
+});

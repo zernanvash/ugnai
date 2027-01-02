@@ -7,6 +7,13 @@ import {fileURLToPath} from 'node:url';
 const src = import.meta.dirname;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
+function unitRotations(values) {
+  for (let i=0; i<values.length; i+=4) {
+    if (Math.abs(Math.hypot(values[i],values[i+1],values[i+2],values[i+3])-1) > .001) return false;
+  }
+  return true;
+}
+
 export function prepare(words, approvals, assets, directory = join(src, 'approved')) {
   const seen = new Set();
   for (const entry of approvals) {
@@ -31,8 +38,9 @@ export function prepare(words, approvals, assets, directory = join(src, 'approve
     if (!frames || !bones || !Number.isFinite(durationSec) || durationSec <= 0 ||
         !floats(frameStarts, frames) || frameStarts[0] !== 0 || frameStarts.at(-1) > durationSec ||
         frameStarts.some((t,i) => i && t <= frameStarts[i-1]) ||
-        !Array.isArray(boneNames) || boneNames.some(name => typeof name !== 'string' || !name) ||
+        !Array.isArray(boneNames) || new Set(boneNames).size !== bones || boneNames.some(name => typeof name !== 'string' || !name) ||
         !floats(restQuaternions, bones*4) || !floats(quaternions, frames*bones*4) ||
+        !unitRotations(restQuaternions) || !unitRotations(quaternions) ||
         (faceWeights != null && !floats(faceWeights, frames*16))) throw Error('Malformed pose');
     const file = 'pose-' + sha256 + '.json';
     writeFileSync(join(assets,file), JSON.stringify({
@@ -51,5 +59,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const path = join(assets, 'words.json');
   const words = JSON.parse(readFileSync(path));
   prepare(words, JSON.parse(readFileSync(join(src,'approved.json'))), assets);
+  for (const word of words) {
+    if (!word.demo) continue;
+    const {checkRig} = await import('./check-rig.mjs');
+    await checkRig(join(src,'../web/public/lab/UGNAI-Habi.glb'),
+      JSON.parse(readFileSync(join(assets,word.demo.file))));
+  }
   writeFileSync(path, JSON.stringify(words));
 }

@@ -33,6 +33,8 @@ On 1 January 2027 the owner chose an **installable Android app for pilot testers
 | [Habi inspection](logs/2026-12-24-07-build-smart-habi-inspection-and-section-replay.md) tested in a browser | Physical phone frame rate, thermal behavior, hand visibility and repeated playback. |
 | [Hello movement coach](logs/2026-12-21-06-simplify-bilingual-practice-feedback.md) and [simulated recognition](logs/2026-12-23-02-prepare-independent-evaluation-and-simulated-live-recognition.md) | Camera lifecycle and cue reliability on real devices. The pilot can use guided practice for a known sign. V3 automatic sign identification remains separate and requires [independent evaluation](v3-independent-evaluation.md). |
 
+For the 8 January checkpoint, [0.4.0-dev browsing](logs/2027-01-02-12-streamline-bilingual-dictionary-browsing.md) and [Habi projection checks](logs/2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging.md) are ready for phone review. A01 still needs hardware measurements. A02 still needs a cleared sign.
+
 ## Proposed weekly timeline
 
 Week 1 starts after the 1 January planning checkpoint. Review the evidence each Friday in the [workboard](../WORKBOARD.md#weekly-check-in). Reforecast when a dependency slips. Week 6 is a decision point, not a promised launch.

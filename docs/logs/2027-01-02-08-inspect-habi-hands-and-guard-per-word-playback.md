@@ -24,3 +24,4 @@ node --test apps/android-probe/*.test.mjs passed 21/21 across the combined itera
 
 ## Follow-ups
 - [2027-01-02-09-automate-emulator-guest-and-habi-regression-checks · Automate emulator guest and Habi regression checks](2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md)
+- [2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging · Verify Habi rig and animation framing before packaging](2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging.md)

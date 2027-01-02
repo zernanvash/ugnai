@@ -45,45 +45,26 @@ async function createPlayer() {
   const loadStart = performance.now();
   const {scene:model} = await new GLTFLoader().loadAsync('./Habi.glb');
   const loadMs = Math.round(performance.now()-loadStart);
-  const bounds = new T.Box3().setFromObject(model);
-  model.position.sub(bounds.getCenter(new T.Vector3()));
-  camera.position.z = bounds.getSize(new T.Vector3()).length() * 1.7;
+  const {setupRig} = await import('./rig.js');
+  const {extent, fitted, synthetic} = setupRig(T, model, camera);
   scene.add(model, new T.HemisphereLight(0xffffff, 0xe7e7ff, 2.4));
   renderer.setSize(480,480,false);
   byId('stage').append(renderer.domElement);
-  const arms = ['Left', 'Right'].map((side, index) => {
-    const bone = model.getObjectByName('mixamorig' + side + 'Arm');
-    if (!bone?.isBone) throw new Error('Missing ' + side + ' upper arm');
-    // Convert the front-facing rotation axis into the bone parent's rest space.
-    const axis = new T.Vector3(0, 0, index ? -1 : 1)
-      .applyQuaternion(bone.parent.getWorldQuaternion(new T.Quaternion()).invert());
-    return {bone, axis, rest: bone.quaternion.clone()};
-  });
   const seek = byId('seek'), play = byId('play');
   const guide = createHandGuide(model);
   scene.add(guide.dots);
-  const half = bounds.getSize(new T.Vector3()).multiplyScalar(.5);
-  const extent = {minX:-half.x,maxX:half.x,minY:-half.y,maxY:half.y,minZ:-half.z,maxZ:half.z};
-  const fitted = {target:[0,0,0], distance:camera.position.z};
   const bones = new Map();
   const meshes = [];
   model.traverse(node => {
     if (node.isBone) bones.set(node, node.quaternion.clone());
     if (node.morphTargetInfluences) meshes.push(node);
   });
+  const lookup = {boneLookup:new Map([...bones.keys()].map(b => [b.name,b])), morphMeshes:meshes};
   let view, clip, duration;
   let position = 0, last = 0, request = null;
-  function synthetic() {
-    const edge = Math.min(position, duration - position);
-    const t = Math.min(1, edge / 450);
-    const angle = t*t*(3-2*t) * (0.65 - 0.25*Math.sin(Math.PI*position/duration)**2);
-    for (const {bone, axis, rest} of arms) {
-      bone.quaternion.setFromAxisAngle(axis, angle).multiply(rest);
-    }
-  }
   function draw() {
-    if (clip) applyPlaybackPose(clip, model, position/1000);
-    else synthetic();
+    if (clip) applyPlaybackPose(clip, model, position/1000, lookup);
+    else synthetic(position, duration);
     guide.update(camera, view, extent, fitted);
     renderer.render(scene, camera);
     const time = (position/1000).toFixed(2) + ' / ' + (duration/1000).toFixed(2) + ' s';

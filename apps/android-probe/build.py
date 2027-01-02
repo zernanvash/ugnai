@@ -30,7 +30,7 @@ for name in ["build/three.module.js", "build/three.core.js", "examples/jsm/loade
     target = assets / name
     target.parent.mkdir(parents=True, exist_ok=True)
     copyfile(three / name, target)
-for name in ["practice.js", "hands.js", "dictionary.js", "player.js"]:
+for name in ["practice.js", "hands.js", "dictionary.js", "player.js", "rig.js"]:
     copyfile(src / name, assets / name)
 # Read only the checked-in fixtures, never a developer database or media files.
 db = sqlite3.connect(":memory:")
