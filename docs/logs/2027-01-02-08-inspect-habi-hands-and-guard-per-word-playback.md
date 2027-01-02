@@ -23,3 +23,4 @@ No approved sign exists to test. Generated poses tested packaging, rest transiti
 node --test apps/android-probe/*.test.mjs passed 21/21 across the combined iteration. Test a real cleared pose only after [A02 clearance](2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md), including rig, face and hand framing checks. No delivery architecture decision.
 
 ## Follow-ups
+- [2027-01-02-09-automate-emulator-guest-and-habi-regression-checks · Automate emulator guest and Habi regression checks](2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md)
