@@ -23,3 +23,4 @@ Initial worker URLs with fragments failed in offline WebView. Using the unchange
 python apps/android-probe/build.py verified v3. adb -s SERIAL install --no-incremental -r .cache/android/probe.apk succeeded. Use shell am start -W -S -n tech.ugnai.probe/.Probe, inspect app accessibility labels and shell dumpsys media.camera. node --test apps/android-probe/practice.test.mjs passed 6/6 including fallback, timing, duplicate suppression, newest-frame selection and disposal. See [A01](../../WORKBOARD.md) for the pending Chrome comparison and repeated phone tests.
 
 ## Follow-ups
+- [2027-01-02-03-measure-two-hand-coverage-and-tracking-latency · Measure two hand coverage and tracking latency](2027-01-02-03-measure-two-hand-coverage-and-tracking-latency.md)

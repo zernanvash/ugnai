@@ -145,3 +145,41 @@ test('GPU failure retries the original local worker on CPU without reopening cam
   assert.equal(workers[1].worker.closed, true);
   assert.equal(track.stops, 1);
 });
+
+test('two-hand mode distinguishes partial detections and includes final short window', async () => {
+  let worker, callback, now = 0;
+  const {get, mediaDevices, stream} = setup({
+    performance:{now:() => now},
+    Worker:class {
+      constructor() { worker = this; }
+      postMessage() {}
+      terminate() {}
+    },
+    createImageBitmap:async () => ({})
+  });
+  mediaDevices.getUserMedia = async () => stream;
+  get('limit').value = '2';
+  Object.assign(get('preview'), {
+    videoWidth:640, videoHeight:480,
+    requestVideoFrameCallback(fn) { callback = fn; return 1; },
+    cancelVideoFrameCallback() {}
+  });
+  get('overlay').getContext = () => ({
+    clearRect() {}, beginPath() {}, arc() {}, fill() {}, stroke() {}
+  });
+  await get('start').onclick();
+  worker.onmessage({data:{ready:true}});
+  for (const n of [0,1,2,2]) {
+    await callback(now, {mediaTime:now/1000});
+    now += 100;
+    const points = Array(n).fill([{x:.5,y:.5}]);
+    worker.onmessage({data:{points,latency:80,handedness:[]}});
+    if (n === 1) assert.match(get('message').textContent, /other hand/);
+  }
+  get('stop').onclick();
+  assert.match(get('engine').textContent, /2\/4 both hands/);
+  assert.match(get('stats').textContent, /No hands 1 . One hand 1 . Both hands 2/);
+  assert.equal(get('fps').textContent, '10.0');
+  assert.equal(get('inference').textContent, 80);
+  assert.equal(get('delay').textContent, 100);
+});

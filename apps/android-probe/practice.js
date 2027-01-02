@@ -12,14 +12,35 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
   const worker = new Worker('./hands.js', {name:engine + limit});
   const before = performance.now();
   let busy = false, latest = -Infinity;
-  let callback, last = -Infinity, since, count = 0, modelMs, detected = 0;
+  let callback, last = -Infinity, since, count = 0, modelMs;
+  const coverage = [0, 0, 0];
+  let totalInference = 0, totalDelay = 0, completedAt, lastConfidence;
   let closed = false, sampledAt, windowStart, samples = 0, inference = 0, delay = 0;
   el('engine').textContent = engine + ' / Starting...';
+  function report(final) {
+    const n = final ? count : samples;
+    const elapsed = completedAt - (final ? since : windowStart);
+    el('fps').textContent = (n*1000/elapsed).toFixed(1);
+    el('inference').textContent = Math.round((final ? totalInference : inference)/n);
+    el('delay').textContent = Math.round((final ? totalDelay : delay)/n);
+    const target = limit === 2 ? 'both hands' : 'one hand';
+    el('engine').textContent = engine + ' ' + limit + 'H / ' +
+      (count*1000/(completedAt-since)).toFixed(1) + ' FPS avg / ' +
+      coverage[limit] + '/' + count + ' ' + target;
+    el('stats').textContent = 'No hands ' + coverage[0] + ' / One hand ' + coverage[1] +
+      (limit === 2 ? ' / Both hands ' + coverage[2] : '') +
+      ' / Camera ' + cameraMs + ' ms / model ' + modelMs +
+      ' ms / ' + video.videoWidth + 'x' + video.videoHeight +
+      ' / handedness confidence ' + (lastConfidence.map(v => v.toFixed(2)).join(', ') || 'n/a');
+  }
   dispose = () => {
+    if (closed) return;
     closed = true;
     worker.terminate();
     if (callback != null) video.cancelVideoFrameCallback(callback);
     canvas.width = 0;
+    if (count) report(true);
+    else el('engine').textContent = 'No completed frames';
   };
   function fail(reason) {
     if (closed) return;
@@ -62,7 +83,8 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
     }
     const {points, latency, handedness} = data;
     count++;
-    if (points.length) detected++;
+    coverage[points.length]++;
+    lastConfidence = handedness;
     const w = video.videoWidth, h = video.videoHeight;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -81,22 +103,20 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
       }
     }
     const hint = !points.length ? 'Show a hand in the frame.' :
-      edge ? 'Move your hands toward the center.' : 'Hands in view.';
+      edge ? 'Move your hands toward the center.' :
+      limit === 2 && points.length === 1 ? 'Bring your other hand into view.' :
+      limit === 2 ? 'Both hands in view.' : 'Hand in view.';
     if (message.textContent !== hint) message.textContent = hint;
     const now = performance.now();
+    completedAt = now;
+    totalInference += latency;
+    totalDelay += now - sampledAt;
     samples++;
     inference += latency;
     delay += now - sampledAt;
     // Refresh numbers at most twice a second, independently of the overlay.
     if (now - windowStart >= 500) {
-      el('fps').textContent = (samples*1000/(now-windowStart)).toFixed(1);
-      el('inference').textContent = Math.round(inference/samples);
-      el('delay').textContent = Math.round(delay/samples);
-      el('engine').textContent = engine + ' ' + limit + 'H / ' + (count*1000/(now-since)).toFixed(1) +
-        ' FPS average / ' + detected + '/' + count + ' with hands';
-      el('stats').textContent = 'Camera ' + cameraMs + ' ms / model ' + modelMs +
-        ' ms / ' + w + 'x' + h + ' / handedness confidence ' +
-        (handedness.map(v => v.toFixed(2)).join(', ') || 'n/a');
+      report(false);
       samples = inference = delay = 0;
       windowStart = now;
     }
