@@ -1,0 +1,96 @@
+name: Android engineering preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-preview.yml'
+      - 'apps/android-probe/**'
+      - '!apps/android-probe/**/*.md'
+      - 'apps/web/db/001.sql'
+      - 'apps/web/db/demo.sql'
+      - 'apps/web/lib/motion/habiInspection.ts'
+      - 'apps/web/lib/motion/deterministicPoseClip.ts'
+      - 'apps/web/public/lab/UGNAI-Habi.glb'
+      - 'apps/web/public/mediapipe/models/hand_landmarker.task'
+      - 'apps/web/package-lock.json'
+      - 'apps/web/package.json'
+
+permissions:
+  contents: read
+concurrency:
+  group: android-engineering-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'zernanvash/ugnai'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --prefix apps/web --ignore-scripts --no-audit --no-fund
+      - run: node --test apps/android-probe/*.test.mjs
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;36.0.0"'
+      - id: version
+        run: |
+          code=$((500 + GITHUB_RUN_NUMBER))
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          python3 apps/android-probe/build.py --preview-code "$code"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-preview
+          path: .cache/android/aligned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      CODE: ${{ needs.build.outputs.code }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-preview
+          path: unsigned
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"'
+      - name: Sign and check preview identity
+        env:
+          PREVIEW_KEY: ${{ secrets.UGNAI_PREVIEW_KEY }}
+          KS_PASS: ${{ secrets.UGNAI_PREVIEW_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/preview.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$PREVIEW_KEY" | base64 --decode > "$key"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:KS_PASS --out UGNAI.apk unsigned/aligned.apk
+          "$tools/apksigner" verify --print-certs UGNAI.apk | grep -F 'SHA-256 digest: 47ad90e1e563c1b8ced34174cfdb0e4931579a1ec8e5280bf97b971c50befc48'
+          "$tools/aapt" dump badging UGNAI.apk | grep -F "package: name='tech.ugnai.preview' versionCode='$CODE'"
+      - name: Publish a newer build only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest=$(gh release list --limit 100 --json tagName --jq '.[].tagName' | sed -n 's/^android-\([0-9]*\)$/\1/p' | sort -rn | head -1)
+          if (( CODE <= ${latest:-0} )); then exit 0; fi
+          gh release create "android-$CODE" UGNAI.apk --target "$GITHUB_SHA" --latest \
+            --title "UGN.AI engineering preview 0.5.0-dev.$CODE" \
+            --notes "Engineering preview with sample vocabulary and synthetic Habi movement. No approved FSL signs or learner scoring. Optional camera processing stays on device. The app checks GitHub for updates on launch. Revision ${GITHUB_SHA:0:8}."

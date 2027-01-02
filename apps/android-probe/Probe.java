@@ -8,6 +8,18 @@ import java.io.IOException;
 public final class Probe extends Activity {
     private static final String ROOT = "https://appassets.androidplatform.net/";
     private WebView view;
+    private Updates updates;
+    boolean isResumedForUpdate() { return resumed; }
+
+    void onDictionary(Runnable action, boolean manual) {
+        if (view == null) return;
+        view.evaluateJavascript("!document.getElementById('library').hidden", result -> {
+            if (!resumed || view == null || isFinishing()) return;
+            if ("true".equals(result)) action.run();
+            else if (manual) android.widget.Toast.makeText(this, "Return to the dictionary to update.",
+                android.widget.Toast.LENGTH_SHORT).show();
+        });
+    }
     private static final String CAMERA = android.Manifest.permission.CAMERA;
     private static final int CAMERA_REQUEST = 17;
     private PermissionRequest pending;
@@ -38,6 +50,7 @@ public final class Probe extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if ("tech.ugnai.preview".equals(getPackageName())) updates = new Updates(this);
         view = new WebView(this);
         view.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars());
@@ -78,12 +91,15 @@ public final class Probe extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView v, String url) {
+                if (updates != null && (ROOT + "index.html").equals(url)) updates.check(false);
                 // Software GL on the remote AVD can crash during GPU inference.
                 if ("ranchu".equals(android.os.Build.HARDWARE) && (ROOT + "index.html").equals(url)) {
                     v.evaluateJavascript("document.getElementById('mode').value='CPU'", null);
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                if (updates != null && request.isForMainFrame() && request.hasGesture()
+                    && (ROOT + "updates").equals(request.getUrl().toString())) updates.check(true);
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
@@ -126,8 +142,9 @@ public final class Probe extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        if (updates != null) updates.resume();
         if (view != null) view.onResume();
         if (!asking) resolve(true);
     }
-    @Override protected void onDestroy() { resolve(false); if (view != null) view.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (updates != null) updates.close(); resolve(false); if (view != null) view.destroy(); super.onDestroy(); }
 }
