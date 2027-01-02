@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+
+const db = new DatabaseSync(':memory:');
+for (const file of ['001.sql', 'demo.sql']) {
+  db.exec(readFileSync(new URL('../web/db/' + file, import.meta.url), 'utf8'));
+}
+const words = db.prepare('SELECT english, filipino, definition, category FROM concept_versions WHERE displayed = 1').all();
+db.close();
+
+async function open(ok = true) {
+  const nodes = {};
+  function element() {
+    return {
+      hidden:true, value:'', children:[],
+      append(...items) { this.children.push(...items); },
+      replaceChildren() { this.children = []; },
+      add(item) { this.append(item); },
+      focus() {}
+    };
+  }
+  const get = id => nodes[id] ??= element();
+  get('library').hidden = false;
+  const events = [];
+  const window = {
+    scrollTo(x,y) { this.scrollY = y; },
+    dispatchEvent(event) { events.push(event.type); }
+  };
+  await vm.runInNewContext(readFileSync(new URL('./dictionary.js', import.meta.url),'utf8'), {
+    window, Event, document:{getElementById:get, createElement:element},
+    Option:class { constructor(label) { this.label = label; } },
+    fetch:async () => ({ok, json:async () => words})
+  });
+  return {get, window, events, rows:get('entries')};
+}
+
+test('guest lookup combines categories and both languages, including reset', async () => {
+  const {get, rows, events} = await open();
+  assert.equal(rows.children.length, 53);
+  assert.equal(get('category').children.length, 17);
+  get('query').value = '  tUBig ';
+  get('query').oninput();
+  assert.equal(rows.children.length, 1);
+  assert.equal(rows.children[0].children[0], 'Water');
+  get('category').value = 'Greetings';
+  get('category').onchange();
+  assert.equal(rows.children.length, 0);
+  assert.equal(get('reset').hidden, false);
+  get('reset').onclick();
+  assert.equal(rows.children.length, 53);
+  assert.deepEqual(events, []);
+});
+
+test('distinct Light meanings survive a round trip through the lab', async () => {
+  const {get, rows, window, events} = await open();
+  get('query').value = 'light';
+  get('query').oninput();
+  assert.equal(rows.children.length, 2);
+  const meanings = new Map();
+  for (const button of rows.children) {
+    button.onclick();
+    meanings.set(get('translation').textContent, get('definition').textContent);
+    get('exercise').onclick();
+    assert.equal(events.at(-1), 'loadPlayer');
+    assert.equal(window.probeBack(), true);
+    assert.equal(get('detail').hidden, false);
+    assert.equal(window.probeBack(), true);
+    assert.equal(get('library').hidden, false);
+    assert.equal(get('query').value, 'light');
+  }
+  assert.match(meanings.get('Liwanag'), /Brightness/);
+  assert.match(meanings.get('Magaan'), /weight/);
+  assert.equal(window.probeBack(), false);
+});
+
+test('missing local data leaves the engineering lab accessible', async () => {
+  const {get, window} = await open(false);
+  assert.match(get('matches').textContent, /unavailable/);
+  get('lab').onclick();
+  assert.equal(get('watch').hidden, false);
+  window.probeBack();
+  assert.equal(get('library').hidden, false);
+});

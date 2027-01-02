@@ -10,6 +10,8 @@ On 1 January 2027 the owner chose an **installable Android app for pilot testers
 
 [A01 emulator evidence](logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) covers synthetic playback, front camera lifecycle and offline hand inference. The [first Infinix run](logs/2027-01-02-01-test-android-probe-on-infinix-x6731.md) confirmed hand detection. The [speed test](logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md) confirmed release on Home and manual restart behavior. The 8 January checkpoint still needs repeated lifecycle checks, a same-phone Chrome comparison and A02 clearance review.
 
+[Android 0.1.0-dev](logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md) exercises A03 packaging and A04 guest discovery early on an emulator. Phone verification, delivery choice, signing ownership and content approval remain open.
+
 ## First walkthrough
 
 1. Install and launch the pilot build. Browse without an account or camera prompt.

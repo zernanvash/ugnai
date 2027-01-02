@@ -1,5 +1,8 @@
 """Windows SDK-only build for the local Android feasibility trial."""
+import json
 import os
+import sqlite3
+from xml.etree import ElementTree
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from shutil import copyfile
@@ -27,8 +30,25 @@ for name in ["build/three.module.js", "build/three.core.js", "examples/jsm/loade
     target = assets / name
     target.parent.mkdir(parents=True, exist_ok=True)
     copyfile(three / name, target)
-for name in ["index.html", "practice.js", "hands.js"]:
+for name in ["practice.js", "hands.js", "dictionary.js"]:
     copyfile(src / name, assets / name)
+# Read only the checked-in fixtures, never a developer database or media files.
+db = sqlite3.connect(":memory:")
+db.row_factory = sqlite3.Row
+for script in ["001.sql", "demo.sql"]:
+    db.executescript((web / "db" / script).read_text(encoding="utf-8"))
+words = [dict(row) for row in db.execute("""
+    SELECT concept_id AS id, english, filipino, definition, category
+    FROM concept_versions WHERE displayed = 1 ORDER BY english COLLATE NOCASE, filipino
+""")]
+db.close()
+if not words or len({word["id"] for word in words}) != len(words):
+    raise ValueError("Expected one displayed entry per dictionary concept")
+(assets / "words.json").write_text(json.dumps(words), encoding="utf-8")
+manifest = ElementTree.parse(src / "AndroidManifest.xml").getroot()
+version = manifest.attrib["{http://schemas.android.com/apk/res/android}versionName"]
+page = (src / "index.html").read_text(encoding="utf-8")
+(assets / "index.html").write_text(page.replace("{{version}}", version), encoding="utf-8")
 vision = web / "node_modules/@mediapipe/tasks-vision"
 for name in ["vision_bundle.js", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm", "LICENSE", "NOTICE"]:
     target = assets / "vision" / name

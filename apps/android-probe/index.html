@@ -52,11 +52,52 @@ summary{padding:10px 0;font-weight:650}
   #overlay{object-fit:contain}
   #stop{width:52%}
 }
+#filters{position:sticky;top:0;background:oklch(98.4% .006 162);padding:4px 0 8px}
+#category{width:100%;margin:8px 0}
+#matches{margin:0;font-size:14px;color:var(--muted)}
+#entries{display:grid;gap:8px}
+.entry{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:12px 14px;font-size:17px}
+.entry span{grid-column:1;color:var(--action);font-size:15px}
+.entry small{font-weight:400;grid-column:1}
+.entry::after{content:"\203a";grid-column:2;grid-row:1/4;align-self:center;font-size:24px;color:var(--action)}
+#meaning{margin:18px 0;padding:18px;background:white;border:1px solid var(--line);border-radius:18px}
+#meaning h1{margin-bottom:2px;font-size:28px}
+#translation{font-size:21px;color:var(--action);font-weight:650}
+#definition{margin-bottom:0}
+#unavailable{color:var(--muted);font-size:15px}
+#reset{margin-top:10px}
+@media(min-width:480px) and (max-height:520px){
+  #filters{display:grid;grid-template-columns:1.4fr 1fr;gap:6px 8px}
+  #filters>*{min-width:0;margin:0}
+  #matches{align-self:center}
+}
+@media(max-height:260px){#filters{position:static}}
 </style>
-<header>UGN.AI <small>Device test</small></header>
-<main id=watch>
-<input type=search id=query aria-label="Find a word" placeholder="Search Hello or Kumusta">
-<h1 id=result aria-live=polite>Hello / Kumusta</h1>
+<header>UGN.AI <small>Test {{version}}</small></header>
+<main id=library>
+<div class=row><h1>Dictionary</h1><button id=lab>Habi lab</button></div>
+<div id=filters>
+<input type=search id=query aria-label="Find a word" placeholder="Search Filipino or English">
+<select id=category aria-label="Category"><option value="">All categories</option></select>
+<p id=matches role=status>Loading sample words...</p>
+<button hidden id=reset>Clear filters</button>
+</div>
+<div id=entries></div>
+</main>
+<section hidden id=detail>
+<button id=returnList>Back to dictionary</button>
+<article id=meaning>
+<small id=group></small>
+<h1 id=word tabindex=-1></h1>
+<div id=translation lang=fil></div>
+<p id=definition></p>
+</article>
+<p id=unavailable>Sample entry. No approved sign demonstration is available for this word.</p>
+<button id=exercise class=primary>Open Habi movement test</button>
+<p class=note>The test uses the same synthetic movement for every entry.</p>
+</section>
+<section hidden id=watch>
+<div class=row><h1>Habi lab</h1><button id=leaveLab>Back</button></div>
 <div id=stage></div>
 <p id=statusText>Starting renderer...</p>
 <input id=seek type=range aria-label="Playback position" min=0 max=2400 step=1 value=0 disabled>
@@ -68,7 +109,7 @@ summary{padding:10px 0;font-weight:650}
 </div>
 <p class=note>Synthetic movement only. This is not an FSL sign.</p>
 <button class=primary id=practice>Camera practice</button>
-</main>
+</section>
 <section id=panel hidden>
 <div class=row><h1>Hand tracking</h1><button id=back>Back to Habi</button></div>
 <div id=consent>
@@ -96,12 +137,11 @@ summary{padding:10px 0;font-weight:650}
 <script type=module src="./practice.js"></script>
 <script>
 const byId = id => document.getElementById(id);
-byId('query').oninput = e => {
-  byId('result').textContent = ['hello','kumusta'].some(word => word.includes(e.target.value.trim().toLowerCase()))
-    ? 'Hello / Kumusta' : 'No fixture found';
-};
 </script>
+<script type=module src="./dictionary.js"></script>
 <script type=module>
+window.addEventListener('loadPlayer', async () => {
+const started = performance.now();
 const report = text => byId('statusText').textContent = text;
 try {
   const T = await import('three');
@@ -174,8 +214,10 @@ try {
   window.addEventListener('pagehide', pause);
   window.addEventListener('blur', pause);
   window.addEventListener('practice', pause);
+  window.addEventListener('leaveLab', pause);
   draw();
-  report('Habi rendered in ' + Math.round(performance.now()) + ' ms (load ' + loadMs + ' ms)');
+  report('Habi rendered in ' + Math.round(performance.now()-started) + ' ms (load ' + loadMs + ' ms)');
   play.disabled = seek.disabled = byId('turn').disabled = false;
 } catch (error) { report('Renderer failed: ' + error.message); }
+}, {once:true});
 </script>

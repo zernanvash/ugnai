@@ -91,6 +91,12 @@ public final class Probe extends Activity {
         view.loadUrl(ROOT + "index.html");
     }
 
+    @Override public void onBackPressed() {
+        view.evaluateJavascript("window.probeBack?.()", result -> {
+            if (!"true".equals(result) && resumed) super.onBackPressed();
+        });
+    }
+
     private void release() {
         resolve(false);
         view.evaluateJavascript("window.stopPractice?.()", null);

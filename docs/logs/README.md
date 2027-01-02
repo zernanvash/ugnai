@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator · Test versioned offline dictionary on Android emulator](2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md) | 53 sample entries, emulator upgrade and return flow verified |
 | [2027-01-02-04-run-remote-android-checks-on-isolated-emulator · Run remote Android checks on isolated emulator](2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md) | CPU emulator checks passed, GPU emulator exited |
 | [2027-01-02-03-measure-two-hand-coverage-and-tracking-latency · Measure two hand coverage and tracking latency](2027-01-02-03-measure-two-hand-coverage-and-tracking-latency.md) | Separate hand counts and session means tested |
 | [2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui · Reduce tracking lag and clarify Android performance UI](2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md) | Infinix one-hand GPU test averaged 17.5 FPS |

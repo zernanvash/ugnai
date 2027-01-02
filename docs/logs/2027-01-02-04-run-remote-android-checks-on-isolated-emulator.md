@@ -21,3 +21,4 @@ System UI stalled on boot and recovered after Wait. The first 3072 MB SwiftShade
 node --test apps/android-probe/practice.test.mjs passed 7/7. Use the emulator while remote, keep [A01](../../WORKBOARD.md) hardware comparisons open and use simulated landmarks to test hand-count behavior.
 
 ## Follow-ups
+- [2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator · Test versioned offline dictionary on Android emulator](2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md)

@@ -18,8 +18,8 @@ This is the only active task list. Ready means work can begin. Waiting names a d
 | --- | --- | --- | --- |
 | A01 | [Remote CPU emulator verified](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
 | A02 | [Review pending](docs/logs/2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md) | Owner + reviewer liaison | Inventory pilot candidates, starting with Hello. Identify the source, permitted audience, license and signer permissions, attribution, variant and reviewers. Record only aggregate status and blockers here. |
-| A03 | Waiting for A01 | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
-| A04 | Waiting for A03 | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |
+| A03 | [Versioned probe upgrade tested](docs/logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md), A01 pending | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
+| A04 | [Sample flow on emulator](docs/logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md), A03 pending | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |
 | A05 | Waiting for A03 | Engineering + content | Load only permitted Habi assets. Test replay, slower playback, framing and unavailable states on a phone. Synthetic motion can test the player while A02 is open. |
 | A06 | Waiting for A05 | Engineering | Implement one opt-in, local camera exercise. Test grant, denial, retry, interruption and release on exit. Use synthetic input until the relevant human testing permissions are established. |
 | A07 | Waiting for A02, A04, A05, A06 | Owner + engineering + reviewers | Complete the [pilot checklist](docs/development-plan.md#pilot-release-checklist) on the same build. Record the approval or hold decision before distribution. |
@@ -32,7 +32,7 @@ Review each Friday. Update the row, link the build or test log and move incomple
 | Review date | Evidence and outcome | Blocker or decision | Next action |
 | --- | --- | --- | --- |
 | 1 Jan 2027 | [Planning baseline](docs/logs/2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) · [Android probe and camera evidence](docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Android route undecided. Pilot content clearance pending. | A01 and A02 |
-| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), [remote emulator](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
+| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), [remote emulator](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md), [sample dictionary](docs/logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
 
 ## Scope control
 

@@ -1,6 +1,12 @@
 # UGN.AI Android device test
 
-Internal engineering build only. Android 11 or later and a current WebView are needed. This tests an offline WebView, one hardcoded bilingual lookup and rendering the original Habi mesh with Three.js. Rotate changes the view by 45 degrees. Play runs a 2.4 second synthetic shoulder exercise with 0.45 second rest transitions. Scrubbing pauses playback. Check Replay, Loop and half speed (4.8 seconds), then background the player during a loop and confirm it returns paused. There is no sign animation, production dictionary, account, or network permission.
+Internal engineering build only. Android 11 or later and a current WebView are needed. This tests an offline WebView, 53 bilingual sample entries across 17 categories and rendering the original Habi mesh with Three.js. Rotate changes the view by 45 degrees. Play runs a 2.4 second synthetic shoulder exercise with 0.45 second rest transitions. Scrubbing pauses playback. Check Replay, Loop and half speed (4.8 seconds), then background the player during a loop and confirm it returns paused. There is no sign animation, production dictionary, account, or network permission.
+
+## Offline dictionary check
+
+The version badge comes from AndroidManifest.xml. build.py uses only the checked-in web fixture schema and seed in memory and exports the displayed concept IDs, bilingual labels, definitions and categories. Do not substitute a user database. There are no review badges or permitted sign clips in this sample.
+
+Search Light and check both Liwanag and Magaan. Select each meaning, then use Android Back. Search Tubig, choose Greetings, verify the empty state and clear filters. Choose Greetings again and open Hello. Enter Habi lab, play the synthetic movement, open Camera practice and use Back to return through the player and detail to the same filtered list. Dictionary browsing must not request camera access.
 
 ## Reproduce on Windows
 
@@ -16,7 +22,7 @@ Keep the generated debug key and APK local. Use the same key for update tests. N
 
 ## Device observations
 
-Record Android and WebView versions and whether the device is physical or emulated. Compare Android launch time with the separate in-page render timer. Confirm the mesh appears, rotate it, background the app and return. Enter Kumusta and Hello separately. Both should show Hello / Kumusta. An unrelated term should show No fixture found.
+Record Android and WebView versions and whether the device is physical or emulated. Compare Android launch time with the separate in-page render timer. Open Habi lab. Confirm the mesh appears, rotate it, background the app and return. Enter Kumusta and Hello separately. Both should show Hello / Kumusta. An unrelated term should show No matches and Clear filters.
 
 If rendering fails, record the visible message and verify WebGL 2 availability. A pass only establishes basic rendering. Next compare actual playback on the web and inside Android using a permitted fixture. Open Camera practice, read the notice and select Start Camera. Deny and retry, then allow. Verify Stop Camera, Home, Back to Habi and reopening without automatic capture. Run node --test apps/android-probe/*.test.mjs with Node 24.
 
