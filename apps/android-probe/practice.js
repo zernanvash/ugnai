@@ -95,7 +95,8 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
     }
     ctx.clearRect(0,0,w,h);
     // The preview mirrors x, so low source x appears on the right.
-    const directions = new Set();
+    let direction;
+    let multiple = false;
     let incomplete = false;
     for (const hand of points) {
       if (hand.length !== 21) incomplete = true;
@@ -104,10 +105,11 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
           incomplete = true;
           continue;
         }
-        if (x < .06) directions.add('left');
-        if (x > .94) directions.add('right');
-        if (y < .06) directions.add('down');
-        if (y > .94) directions.add('up');
+        const horizontal = x < .06 ? 'left' : x > .94 ? 'right' : null;
+        const vertical = y < .06 ? 'down' : y > .94 ? 'up' : null;
+        const cue = horizontal || vertical;
+        if ((horizontal && vertical) || (cue && direction && direction !== cue)) multiple = true;
+        if (cue) direction = cue;
         ctx.beginPath();
         ctx.arc(x*w,y*h,Math.max(3,w/100),0,Math.PI*2);
         ctx.fillStyle = '#ffdf56';
@@ -115,10 +117,10 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
         ctx.stroke();
       }
     }
-    const edge = directions.size > 0;
+    const edge = Boolean(direction);
     let hint = !points.length ? (limit === 2 ? 'Show both hands in the frame.' : 'Show one hand in the frame.') :
-      directions.size > 1 ? 'Move your hands toward the center.' :
-      edge ? 'Move ' + [...directions][0] + ' toward the center.' :
+      multiple ? 'Move your hands toward the center.' :
+      edge ? 'Move ' + direction + ' toward the center.' :
       limit === 2 && points.length === 1 ? 'Bring your other hand into view.' :
       limit === 2 ? 'Both hands in view.' : 'Hand in view.';
     const now = performance.now();

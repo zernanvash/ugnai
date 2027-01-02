@@ -1,5 +1,6 @@
 """Exercise the already installed probe on the isolated 390x844 Test AVD."""
 import os
+import sys
 import re
 from pathlib import Path
 from subprocess import check_output
@@ -29,7 +30,7 @@ def screen(expected):
             label = node.get("text") or node.get("content-desc") or node.get("resource-id")
             if label and node.get("enabled") == "true":
                 labels[label] = node
-        if expected in labels:
+        if expected in labels or expected is None:
             return labels
     raise RuntimeError(f"Missing enabled control or label: {expected}")
 
@@ -46,7 +47,66 @@ if check_output([*adb, "emu", "avd", "name"]).splitlines()[0] != b"Test":
     raise RuntimeError("Expected the isolated Test emulator")
 if "390x844" not in shell("wm", "size"):
     raise RuntimeError("Use the default Test viewport (390x844)")
+
+
+def memory_kb():
+    rows = [line.split() for line in shell("ps -A -o RSS,NAME").splitlines() if line.strip()]
+    app = [int(rss) for rss, name in rows if name == package]
+    renderers = [int(rss) for rss, name in rows if "webview:sandboxed_process" in name]
+    if len(renderers) != 1 or len(app) != 1:
+        raise RuntimeError("Need a running probe and one isolated WebView renderer")
+    return app + renderers
+
+
+def camera_cycles(n):
+    # Never use this test on a physical camera or a webcam-backed AVD.
+    command = ("Get-CimInstance Win32_Process | Where-Object {"
+               "$_.Name -like 'qemu-system-*' -and $_.CommandLine -match '-port 5580\\b' "
+               "-and $_.CommandLine -match '-camera-front emulated\\b'} | Measure-Object | "
+               "Select-Object -ExpandProperty Count")
+    if check_output(["powershell.exe", "-NoProfile", "-Command", command]).strip() != b"1":
+        raise RuntimeError("Synthetic camera configuration not verified")
+    if shell("settings get system font_scale").strip() not in ("1", "1.0", "null") or "160" not in shell("wm density").splitlines()[-1]:
+        raise RuntimeError("Expected default font scale and 160 dpi")
+    tap(screen("Habi lab"), "Habi lab")
+    tap(screen("Play"), "Camera practice")
+    nodes = screen("Start Camera")
+    if shell("getprop", "ro.hardware").strip() != "ranchu":
+        raise RuntimeError("Expected CPU tracking")
+    print("Baseline RSS KB (app, renderer)", memory_kb(), flush=True)
+    try:
+        for i in range(n):
+            tap(nodes, "Retry camera" if i else "Start Camera")
+            deadline = monotonic() + 30
+            while monotonic() < deadline:
+                if "Client Package Name: " + package in shell("dumpsys media.camera"):
+                    break
+                sleep(.5)
+            else:
+                raise RuntimeError("Camera did not connect")
+            # Live diagnostics prevent UIAutomator from reaching idle. Sample
+            # for a fixed interval, then read the frozen summary after Stop.
+            sleep(25)
+            live = memory_kb()
+            shell("input", "tap", "195", "580")  # Test AVD, default text and density
+            nodes = screen("Retry camera")
+            if not any("FPS avg" in k for k in nodes):
+                raise RuntimeError("No completed inference summary")
+            events = [line for line in shell("dumpsys media.camera").splitlines()
+                      if package in line and "CONNECT device" in line]
+            if not events or "DISCONNECT device" not in events[0]:
+                raise RuntimeError("Camera release not observed")
+            print(i+1, "active", live, "stopped", memory_kb(),
+                  next(k for k in nodes if "FPS avg" in k), flush=True)
+    finally:
+        shell("am", "force-stop", package)
+        shell("am", "start", "-n", package + "/.Probe")
+
+
 print(shell("am", "start", "-W", "-S", "-n", package + "/.Probe"))
+if sys.argv[1:2] == ["--synthetic-camera"]:
+    camera_cycles(int(sys.argv[2]))
+    sys.exit()
 home = screen("53 sample entries")
 search = "query"
 tap(home, search)

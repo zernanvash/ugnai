@@ -15,7 +15,7 @@ public final class Probe extends Activity {
 
     private boolean allowed(PermissionRequest request) {
         String[] resources = request.getResources();
-        return ROOT.equals(request.getOrigin().toString()) && (ROOT + "index.html").equals(view.getUrl())
+        return view != null && ROOT.equals(request.getOrigin().toString()) && (ROOT + "index.html").equals(view.getUrl())
             && resources.length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0]);
     }
 
@@ -65,6 +65,18 @@ public final class Probe extends Activity {
             }
         });
         view.setWebViewClient(new WebViewClient() {
+            @Override public boolean onRenderProcessGone(WebView failed, RenderProcessGoneDetail detail) {
+                // A dead WebView cannot be reused. Restart only on explicit input.
+                if (failed != view) return true;
+                pending = null;
+                view = null;
+                android.widget.Button retry = new android.widget.Button(Probe.this);
+                retry.setText("Display interrupted. Reopen dictionary");
+                retry.setOnClickListener(button -> recreate());
+                setContentView(retry);
+                failed.destroy();
+                return true;
+            }
             @Override public void onPageFinished(WebView v, String url) {
                 // Software GL on the remote AVD can crash during GPU inference.
                 if ("ranchu".equals(android.os.Build.HARDWARE) && (ROOT + "index.html").equals(url)) {
@@ -92,6 +104,7 @@ public final class Probe extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (view == null) { super.onBackPressed(); return; }
         view.evaluateJavascript("window.probeBack?.()", result -> {
             if (!"true".equals(result) && resumed) super.onBackPressed();
         });
@@ -99,22 +112,22 @@ public final class Probe extends Activity {
 
     private void release() {
         resolve(false);
-        view.evaluateJavascript("window.stopPractice?.()", null);
+        if (view != null) view.evaluateJavascript("window.stopPractice?.()", null);
     }
 
     @Override protected void onPause() {
         resumed = false;
         // The Android permission dialog itself pauses the Activity.
         if (!asking) release();
-        view.onPause();
+        if (view != null) view.onPause();
         super.onPause();
     }
     @Override protected void onStop() { release(); super.onStop(); }
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        view.onResume();
+        if (view != null) view.onResume();
         if (!asking) resolve(true);
     }
-    @Override protected void onDestroy() { resolve(false); view.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { resolve(false); if (view != null) view.destroy(); super.onDestroy(); }
 }

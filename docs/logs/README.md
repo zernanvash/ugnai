@@ -48,6 +48,7 @@ details and contributor media.
 | --- | --- |
 | [2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging · Verify Habi rig and animation framing before packaging](2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging.md) | 600 synthetic views passed. No sign released. |
 | [2027-01-02-12-streamline-bilingual-dictionary-browsing · Streamline bilingual dictionary browsing](2027-01-02-12-streamline-bilingual-dictionary-browsing.md) | Exact matches first. Both Light senses verified on Android 14. |
+| [2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator · Profile repeat camera sessions on the synthetic emulator](2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator.md) | 10/10 camera releases. Residual RSS needs longer testing. |
 | [2027-01-02-10-clarify-accessible-framing-and-retry-guidance · Clarify accessible framing and retry guidance](2027-01-02-10-clarify-accessible-framing-and-retry-guidance.md) | Mirrored cues tested and camera release verified |
 | [2027-01-02-09-automate-emulator-guest-and-habi-regression-checks · Automate emulator guest and Habi regression checks](2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md) | Android 14 smoke test passed twice |
 | [2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback · Inspect Habi hands and guard per-word playback](2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md) | Hand views tested, no approved demonstrations bundled |

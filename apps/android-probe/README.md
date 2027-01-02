@@ -69,3 +69,23 @@ python apps/android-probe/build.py
 Use Two hands and CPU comparison. Expect no hand detections on the synthetic sensor. Confirm Stop and Home disconnect the camera with adb shell dumpsys media.camera on the same serial. Run node --test apps/android-probe/practice.test.mjs for simulated partial and simultaneous detections. Phone speed and motion alignment cannot be inferred from this AVD.
 
 After installing, run python apps/android-probe/emulator-smoke.py on the unlocked Test emulator at 390x844, density 160, default font scale. This restarts the probe, tests the dictionary and synthetic player, opens the consent page without activating the camera and returns to the filtered list. Dismiss any emulator system stall dialog before starting.
+
+### Repeat camera test on Windows
+
+With camera permission already granted on the isolated Test AVD, run
+`python apps/android-probe/emulator-smoke.py --synthetic-camera 10`.
+This explicitly starts the emulated front camera and requires the host
+QEMU flags for port 5580 and an emulated front sensor. Each cycle waits
+for an inference summary, stops the preview and checks the latest camera
+service event for release. Use an isolated AVD with only one WebView
+renderer. The two RSS values in KB include shared pages, so compare each
+process over time and avoid adding them. The test restarts the probe
+afterward. No camera images are saved.
+
+### Motion preflight
+
+Run `node --test apps/android-probe/*.test.mjs` with the web dependencies
+installed. The SDK build checks any cleared poses against Habi before
+packaging. Review transitions, finger intersections, occlusion, facial
+expression and sign accuracy separately. Keep approved.json empty until
+distribution rights and the required reviews are documented.

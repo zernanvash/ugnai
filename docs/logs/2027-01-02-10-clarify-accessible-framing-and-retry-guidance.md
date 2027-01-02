@@ -21,3 +21,4 @@ A synthetic sensor cannot test actual fingers, end-user comprehension or TalkBac
 Use the [emulator walkthrough](2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md) and keep real signer and accessibility checks pending in the [plan](../development-plan.md).
 
 ## Follow-ups
+- [2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator · Profile repeat camera sessions on the synthetic emulator](2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator.md)
