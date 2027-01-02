@@ -30,3 +30,4 @@ Direct memory dumps coincided with renderer crashes twice, including before trac
 Run python apps/android-probe/build.py and install on emulator-5580 as in the [README](../../apps/android-probe/README.md). Signed debug APK 10938287 bytes, CAMERA only, 53 fixtures, zero demonstrations. Run python apps/android-probe/emulator-smoke.py then repeat with --synthetic-camera 10. Both passed. Compare latency and tracking stability with real hands on the Infinix when available.
 
 ## Follow-ups
+- [2027-01-02-14-deliver-verified-android-updates-through-github-releases · Deliver verified Android updates through GitHub Releases](2027-01-02-14-deliver-verified-android-updates-through-github-releases.md)

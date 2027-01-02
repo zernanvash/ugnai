@@ -65,3 +65,18 @@ See the [prototype plan](dictionary-practice.md). In follow-up answers the owner
 **Ship the core Android pilot first.** On 1 January 2027 the owner selected an installable Android app for pilot testers, then Google Play. Keep dictionary discovery, Habi demonstrations and a small camera practice pilot together. Use flexible weekly checkpoints and postpone miscellaneous features. This advances the phone milestone beyond the web-first stage in D05 and retains the learner journey in D09.
 
 The [release plan](development-plan.md) proposes a schedule and acceptance checks. The platform technology, vocabulary release set, hosting, approval dates and store launch remain open. This decision grants no data rights and records no community endorsement.
+
+## D11
+
+**2 January 2027. Public Android engineering updates.** The owner approved
+publishing the synthetic engineering APK on GitHub. Use a distinct preview
+package and signing identity. Offer verified upgrades on launch with
+explicit download and Android installation approval. Checks disclose normal
+request metadata to GitHub. Camera processing stays local. The offline debug
+probe remains separate.
+
+[Release evidence](logs/2027-01-02-14-deliver-verified-android-updates-through-github-releases.md) and the
+[operator guide](../apps/android-probe/README.md#public-engineering-preview)
+cover the channel. This approval excludes research assets, reviewed internal
+clips, learner scoring and production or Play distribution. D10 pilot gates
+remain in force.

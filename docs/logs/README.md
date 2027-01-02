@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-02-14-deliver-verified-android-updates-through-github-releases · Deliver verified Android updates through GitHub Releases](2027-01-02-14-deliver-verified-android-updates-through-github-releases.md) | Public preview 501 installed over 500 through the Android updater. |
 | [2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging · Verify Habi rig and animation framing before packaging](2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging.md) | 600 synthetic views passed. No sign released. |
 | [2027-01-02-12-streamline-bilingual-dictionary-browsing · Streamline bilingual dictionary browsing](2027-01-02-12-streamline-bilingual-dictionary-browsing.md) | Exact matches first. Both Light senses verified on Android 14. |
 | [2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator · Profile repeat camera sessions on the synthetic emulator](2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator.md) | 10/10 camera releases. Residual RSS needs longer testing. |

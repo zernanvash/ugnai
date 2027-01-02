@@ -1,6 +1,6 @@
 # UGN.AI Android device test
 
-Internal engineering build only. Android 11 or later and a current WebView are needed. This tests an offline WebView, 53 bilingual sample entries across 17 categories and rendering the original Habi mesh with Three.js. Rotate changes the view by 45 degrees. Play runs a 2.4 second synthetic shoulder exercise with 0.45 second rest transitions. Scrubbing pauses playback. Check Replay, Loop and half speed (4.8 seconds), then background the player during a loop and confirm it returns paused. There is no sign animation, production dictionary, account, or network permission.
+The default debug build is internal only. See [public engineering preview](#public-engineering-preview) for the separate update-enabled APK. Android 11 or later and a current WebView are needed. This tests an offline WebView, 53 bilingual sample entries across 17 categories and rendering the original Habi mesh with Three.js. Rotate changes the view by 45 degrees. Play runs a 2.4 second synthetic shoulder exercise with 0.45 second rest transitions. Scrubbing pauses playback. Check Replay, Loop and half speed (4.8 seconds), then background the player during a loop and confirm it returns paused. There is no sign animation, production dictionary, account, or network permission.
 
 ## Offline dictionary check
 
@@ -89,3 +89,44 @@ installed. The SDK build checks any cleared poses against Habi before
 packaging. Review transitions, finger intersections, occlusion, facial
 expression and sign accuracy separately. Keep approved.json empty until
 distribution rights and the required reviews are documented.
+
+## Public engineering preview
+
+Install [UGNAI.apk](https://github.com/zernanvash/ugnai/releases/latest/download/UGNAI.apk)
+from [GitHub Releases](https://github.com/zernanvash/ugnai/releases/latest).
+The launcher name is UGN.AI Preview (tech.ugnai.preview). It installs alongside
+the offline Device Test. The two apps do not share preferences or permissions.
+This channel is only for synthetic engineering tests. It is separate from
+pilot approval and any future Play Store signing and distribution.
+
+On a fresh launch the preview requests the public latest release metadata
+from GitHub. Tap Updates on the dictionary to retry or check an already
+running app. GitHub sees standard network metadata including the IP address.
+No account, search, camera frame or landmark is sent. A network failure
+leaves the bundled dictionary and on-device practice available. The WebView
+uses bundled content. Only the native updater downloads a release.
+
+Select Download to fetch a newer build. The app checks size, GitHub's SHA-256,
+package identity, increasing version and matching Android signing certificate.
+If prompted, enable Allow from this source for UGN.AI Preview, return and
+confirm Android's installer. Permission for the browser that downloads the
+first APK is separate. You can decline, keep using the app and retry later.
+
+### Release procedure
+
+[Android engineering preview](../../.github/workflows/android-preview.yml)
+runs on main changes to the listed Android inputs or manual dispatch on main.
+It runs the probe tests and builds with Node 24, Java 17 and SDK 35. A separate
+job signs with the preview identity, checks the public certificate fingerprint
+and publishes android-N with a single UGNAI.apk. N is 500 plus the workflow
+run number. Preserve that sequence and the signing identity. Rerunning an
+old job cannot advance the version. To roll back code, revert it with a
+newer build number. Reserve the repository's latest release for this channel.
+
+The preview refuses nonempty approved.json. Do not add private clips, scoring
+or internal-only assets. The build requires GitHub Actions secrets
+UGNAI_PREVIEW_KEY (base64 PKCS12) and UGNAI_PREVIEW_PASSWORD. Do not print
+or commit these. Protect main and review workflow changes. Keep a separate
+recoverable backup before migrating signing hosts. For local unsigned checks
+run python apps/android-probe/build.py --preview-code 500. The default build
+remains the camera-only debug APK.

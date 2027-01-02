@@ -12,6 +12,8 @@ The next deliverable is an installable Android test build. A tester should be ab
 
 **Remote checkpoint 0.4.0-dev** - [Dictionary navigation](docs/logs/2027-01-02-12-streamline-bilingual-dictionary-browsing.md), [600 Habi views](docs/logs/2027-01-02-13-verify-habi-rig-and-animation-framing-before-packaging.md) and [ten camera cycles](docs/logs/2027-01-02-11-profile-repeat-camera-sessions-on-the-synthetic-emulator.md) passed on the rig or emulator. Next remote checks are renderer recovery and longer memory sampling. Keep real-hand lag and first sign clearance open.
 
+**Public engineering preview** - [Download latest APK](https://github.com/zernanvash/ugnai/releases/latest/download/UGNAI.apk). [Build 501](docs/logs/2027-01-02-14-deliver-verified-android-updates-through-github-releases.md) updated build 500 in place on Android 14. At the next physical checkpoint test one in-app upgrade on Infinix alongside tracking latency. D11 covers synthetic previews only.
+
 ## Queue
 
 This is the only active task list. Ready means work can begin. Waiting names a dependency. Done requires linked evidence. One implementation item per developer at a time. The roles below are proposed responsibilities, not assignments to external people.

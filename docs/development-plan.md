@@ -4,6 +4,8 @@
 
 ## Current priority
 
+[Engineering preview updates](logs/2027-01-02-14-deliver-verified-android-updates-through-github-releases.md) are live under [D11](decisions.md#d11). The 8 January checkpoint includes checking the next signed upgrade on the Infinix. This channel is separate from A07 pilot approval.
+
 On 1 January 2027 the owner chose an **installable Android app for pilot testers**, followed by Google Play. The pilot must include the bilingual dictionary, Habi and a small camera practice experience. Weekly checkpoints are flexible. The dates, technical approach, device coverage and initial Hello candidate below are planning proposals. No public launch date or community approval has been set.
 
 **Success means a beginner can complete one whole learning attempt on a phone without developer help.** Record whether each tester could find a word, understand the demonstration, open or decline the camera, finish an attempt and retry. Record where help was needed. Measure accessibility and comprehension separately from recognition performance.
