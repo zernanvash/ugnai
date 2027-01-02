@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-02-01-test-android-probe-on-infinix-x6731 · Test Android probe on Infinix X6731](2027-01-02-01-test-android-probe-on-infinix-x6731.md) | Infinix hand detection confirmed, comparison pending |
 | [2027-01-01-08-measure-offline-hand-tracking-on-android · Measure offline hand tracking on Android](2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Offline inference ran on AVD, phone required |
 | [2027-01-01-07-gate-front-camera-in-android-practice · Gate front camera in Android practice](2027-01-01-07-gate-front-camera-in-android-practice.md) | Camera opened and released on AVD |
 | [2027-01-01-06-reproduce-android-probe-and-audit-local-inventory · Reproduce Android probe and audit local inventory](2027-01-01-06-reproduce-android-probe-and-audit-local-inventory.md) | Baseline installed, launch timed out |

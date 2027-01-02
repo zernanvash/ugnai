@@ -28,3 +28,4 @@ Software inference too slow for smooth feedback. MediaPipe logged a normalized r
 Follow the linked phone checklist with the same fixture and a Chrome comparison. Measure ten start/stop cycles including renderer memory. If the phone also struggles, compare native hand inference before committing to a stack.
 
 ## Follow-ups
+- [2027-01-02-01-test-android-probe-on-infinix-x6731 · Test Android probe on Infinix X6731](2027-01-02-01-test-android-probe-on-infinix-x6731.md)
