@@ -21,7 +21,7 @@ This is the only active task list. Ready means work can begin. Waiting names a d
 | A03 | [Clean install and upgrade checked](docs/logs/2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android.md), A01 pending | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
 | A04 | [Filtered navigation at 200% text](docs/logs/2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android.md), A03 pending | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |
 | A05 | Waiting for A03 | Engineering + content | Load only permitted Habi assets. Test replay, slower playback, framing and unavailable states on a phone. Synthetic motion can test the player while A02 is open. |
-| A06 | Waiting for A05 | Engineering | Implement one opt-in, local camera exercise. Test grant, denial, retry, interruption and release on exit. Use synthetic input until the relevant human testing permissions are established. |
+| A06 | [Opt-in framing check tested](docs/logs/2027-01-02-07-guide-a-private-camera-framing-check.md), sign exercise waiting for A05 | Engineering | Implement one opt-in, local camera exercise. Test grant, denial, retry, interruption and release on exit. Use synthetic input until the relevant human testing permissions are established. |
 | A07 | Waiting for A02, A04, A05, A06 | Owner + engineering + reviewers | Complete the [pilot checklist](docs/development-plan.md#pilot-release-checklist) on the same build. Record the approval or hold decision before distribution. |
 | A08 | Waiting for A07 approval | Owner + engineering | Run a limited tester pilot. Log blockers, fix and retest. Record a separate decision on Google Play preparation. |
 
@@ -32,7 +32,7 @@ Review each Friday. Update the row, link the build or test log and move incomple
 | Review date | Evidence and outcome | Blocker or decision | Next action |
 | --- | --- | --- | --- |
 | 1 Jan 2027 | [Planning baseline](docs/logs/2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) · [Android probe and camera evidence](docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Android route undecided. Pilot content clearance pending. | A01 and A02 |
-| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), [remote emulator](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md), [sample dictionary](docs/logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
+| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), [remote emulator](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md), [sample dictionary](docs/logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md), [large text and framing checks](docs/logs/2027-01-02-07-guide-a-private-camera-framing-check.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
 
 ## Scope control
 

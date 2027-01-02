@@ -26,6 +26,10 @@ Record Android and WebView versions and whether the device is physical or emulat
 
 If rendering fails, record the visible message and verify WebGL 2 availability. A pass only establishes basic rendering. Next compare actual playback on the web and inside Android using a permitted fixture. Open Camera practice, read the notice and select Start Camera. Deny and retry, then allow. Verify Stop Camera, Home, Back to Habi and reopening without automatic capture. Run node --test apps/android-probe/*.test.mjs with Node 24.
 
+## Optional framing check
+
+In Habi lab open Camera practice. Enable Two-second framing check, select one or two hands and press Start Camera. Bring all fingers inside the frame and keep them there for two seconds. The bar resets when tracking becomes unclear, too slow or too close to the edge. Completion releases the camera. Retry is manual. This checks framing only. Leave it unchecked for continuous preview. On the synthetic emulator sensor expect no completion.
+
 ## Offline hand test
 
 Choose One hand for a speed test or Two hands for bilateral movement. Automatic requests GPU and falls back to CPU. CPU comparison forces CPU. Start Camera loads the bundled MediaPipe Tasks Vision 1.4.0 hand model in a dedicated worker. The mirrored preview and dots share the uncropped video aspect ratio. Show one hand, then two. Move to each edge, leave the frame and return. Expect center guidance near an edge. The camera should turn off on Stop, Back to Habi, Home or rotation that recreates the activity. Resume requires an explicit tap.

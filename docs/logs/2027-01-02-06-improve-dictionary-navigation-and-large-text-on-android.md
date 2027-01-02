@@ -21,3 +21,4 @@ Installing too early failed inside Android StorageManagerService. First launch t
 The final combined build upgraded the original Test AVD via adb -s emulator-5580 install --no-incremental -r .cache/android/probe.apk. Rechecked both orientations with settings put system font_scale 2.0 and wm size, then restored 390x844 and the default scale. Cold launches 9518 and 8399 ms respectively. node --test apps/android-probe/dictionary.test.mjs passed 4/4 including filtered navigation, boundaries and focus. No phone, TalkBack or content approval claim. See [release plan](../development-plan.md).
 
 ## Follow-ups
+- [2027-01-02-07-guide-a-private-camera-framing-check · Guide a private camera framing check](2027-01-02-07-guide-a-private-camera-framing-check.md)

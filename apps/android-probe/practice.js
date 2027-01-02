@@ -9,6 +9,8 @@ let dispose = () => {};
 function track(session, cameraMs, engine = el('mode').value || 'GPU') {
   const canvas = el('overlay'), ctx = canvas.getContext('2d');
   const limit = el('limit').value === '1' ? 1 : 2;
+  const guided = el('guided').checked;
+  let centeredSince = null, previous = null;
   const worker = new Worker('./hands.js', {name:engine + limit});
   const before = performance.now();
   let busy = false, latest = -Infinity;
@@ -49,6 +51,7 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
       message.textContent = 'Switching to CPU...';
       return track(session, cameraMs, 'CPU');
     }
+    if (guided) return finish('Tracking unavailable. Camera off. Retry or use free preview.');
     message.textContent = 'Hand tracking unavailable. Preview only.';
     el('engine').textContent = 'Tracking failed / details';
     el('stats').textContent = reason || 'Worker failed to load';
@@ -92,8 +95,14 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
     }
     ctx.clearRect(0,0,w,h);
     let edge = false;
+    let incomplete = false;
     for (const hand of points) {
+      if (hand.length !== 21) incomplete = true;
       for (const {x,y} of hand) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          incomplete = true;
+          continue;
+        }
         if (Math.min(x,1-x,y,1-y) < .06) edge = true;
         ctx.beginPath();
         ctx.arc(x*w,y*h,Math.max(3,w/100),0,Math.PI*2);
@@ -102,12 +111,26 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
         ctx.stroke();
       }
     }
-    const hint = !points.length ? 'Show a hand in the frame.' :
+    let hint = !points.length ? 'Show a hand in the frame.' :
       edge ? 'Move your hands toward the center.' :
       limit === 2 && points.length === 1 ? 'Bring your other hand into view.' :
       limit === 2 ? 'Both hands in view.' : 'Hand in view.';
-    if (message.textContent !== hint) message.textContent = hint;
     const now = performance.now();
+    if (guided) {
+      // Require consecutive video samples. A stalled worker cannot complete a hold.
+      const clear = points.length === limit && !edge && !incomplete;
+      if (!clear || previous === null || last - previous > 500 || now - sampledAt > 500) {
+        centeredSince = null;
+      }
+      if (clear && now - sampledAt <= 500) {
+        centeredSince ??= last;
+        hint = 'Stay in frame for two seconds.';
+      } else if (clear) hint = 'Tracking is slow. Try one hand or another mode.';
+      else if (incomplete) hint = 'Show all your fingers clearly.';
+      previous = last;
+      el('hold').value = centeredSince === null ? 0 : last - centeredSince;
+    }
+    if (message.textContent !== hint) message.textContent = hint;
     completedAt = now;
     totalInference += latency;
     totalDelay += now - sampledAt;
@@ -120,6 +143,10 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
       samples = inference = delay = 0;
       windowStart = now;
     }
+    if (guided && centeredSince !== null && last - centeredSince >= 2000) {
+      finish('Framing complete. Camera off. You stayed in view for two seconds.');
+      return;
+    }
     busy = false;
     submit();
   };
@@ -128,6 +155,7 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
 function finish(text = 'Camera off. Start again when ready.') {
   generation++;
   el('consent').hidden = false;
+  el('hold').hidden = true;
   dispose();
   dispose = () => {};
   release(video.srcObject);
@@ -159,10 +187,13 @@ start.onclick = async () => {
   const session = ++generation;
   opening = true;
   el('consent').hidden = true;
+  el('hold').value = 0;
+  el('hold').hidden = !el('guided').checked;
   el('readings').hidden = true;
   for (const id of ['fps','inference','delay']) el(id).textContent = '--';
   start.hidden = true;
   stop.hidden = false;
+  stop.focus();
   message.textContent = 'Opening camera...';
   try {
     const before = performance.now();
@@ -183,7 +214,10 @@ start.onclick = async () => {
     el('readings').hidden = false;
     el('stats').textContent = 'Start to playback ' + cameraMs + ' ms';
     try { track(session, cameraMs); }
-    catch { message.textContent = 'Hand tracking unavailable. Preview only.'; }
+    catch {
+      if (el('guided').checked) finish('Tracking unavailable. Camera off. Retry or use free preview.');
+      else message.textContent = 'Hand tracking unavailable. Preview only.';
+    }
   } catch (error) {
     if (session === generation) finish(error.name === 'NotAllowedError'
       ? 'Camera denied. Retry or allow Camera in Android app settings. You can still watch Habi.'

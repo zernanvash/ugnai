@@ -12,6 +12,8 @@ On 1 January 2027 the owner chose an **installable Android app for pilot testers
 
 [Android 0.1.0-dev](logs/2027-01-02-05-test-versioned-offline-dictionary-on-android-emulator.md) exercises A03 packaging and A04 guest discovery early on an emulator. Phone verification, delivery choice, signing ownership and content approval remain open.
 
+[Android 0.2.0-dev](logs/2027-01-02-07-guide-a-private-camera-framing-check.md) adds an optional framing check. [Clean install and large text](logs/2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android.md) were exercised on Android 14 emulators. A06 still needs a permitted sign and reviewed guidance.
+
 ## First walkthrough
 
 1. Install and launch the pilot build. Browse without an account or camera prompt.

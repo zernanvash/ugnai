@@ -146,9 +146,9 @@ test('GPU failure retries the original local worker on CPU without reopening cam
   assert.equal(track.stops, 1);
 });
 
-test('two-hand mode distinguishes partial detections and includes final short window', async () => {
+async function trackingSession(guided = false) {
   let worker, callback, now = 0;
-  const {get, mediaDevices, stream} = setup({
+  const {get, mediaDevices, stream, track} = setup({
     performance:{now:() => now},
     Worker:class {
       constructor() { worker = this; }
@@ -159,6 +159,7 @@ test('two-hand mode distinguishes partial detections and includes final short wi
   });
   mediaDevices.getUserMedia = async () => stream;
   get('limit').value = '2';
+  get('guided').checked = guided;
   Object.assign(get('preview'), {
     videoWidth:640, videoHeight:480,
     requestVideoFrameCallback(fn) { callback = fn; return 1; },
@@ -169,11 +170,19 @@ test('two-hand mode distinguishes partial detections and includes final short wi
   });
   await get('start').onclick();
   worker.onmessage({data:{ready:true}});
-  for (const n of [0,1,2,2]) {
+  async function frame(n, x=.5, gap=100) {
     await callback(now, {mediaTime:now/1000});
-    now += 100;
-    const points = Array(n).fill([{x:.5,y:.5}]);
+    now += gap;
+    const points = Array(n).fill(Array(21).fill({x,y:.5}));
     worker.onmessage({data:{points,latency:80,handedness:[]}});
+  }
+  return {frame, get, track};
+}
+
+test('two-hand mode distinguishes partial detections and includes final short window', async () => {
+  const {get, frame} = await trackingSession();
+  for (const n of [0,1,2,2]) {
+    await frame(n);
     if (n === 1) assert.match(get('message').textContent, /other hand/);
   }
   get('stop').onclick();
@@ -182,4 +191,38 @@ test('two-hand mode distinguishes partial detections and includes final short wi
   assert.equal(get('fps').textContent, '10.0');
   assert.equal(get('inference').textContent, 80);
   assert.equal(get('delay').textContent, 100);
+});
+
+test('guided framing resets for partial, edge, invalid and sparse frames and stops after two seconds', async () => {
+  const {frame, get, track} = await trackingSession(true);
+  for (const interrupt of [[1],[0],[2,.01],[2,NaN],[2,.5,900]]) {
+    for (let i=0;i<12;i++) await frame(2);
+    await frame(...interrupt);
+    assert.equal(track.stops, 0);
+  }
+  for (let i=0;i<20;i++) await frame(2);
+  assert.equal(track.stops, 0);
+  await frame(2);
+  assert.equal(track.stops, 1);
+  assert.match(get('message').textContent, /Framing complete/);
+  assert.equal(get('preview').srcObject, null);
+  assert.equal(get('start').hidden, false);
+});
+
+test('free preview stays active after two seconds', async () => {
+  const {frame, track, get} = await trackingSession();
+  for (let i=0;i<25;i++) await frame(2);
+  assert.equal(track.stops, 0);
+  get('stop').onclick();
+  assert.equal(track.stops, 1);
+});
+
+test('guided mode releases the camera if tracking cannot initialize', async () => {
+  const {get, mediaDevices, stream, track} = setup();
+  get('guided').checked = true;
+  mediaDevices.getUserMedia = async () => stream;
+  await get('start').onclick();
+  assert.equal(track.stops, 1);
+  assert.equal(get('preview').srcObject, null);
+  assert.match(get('message').textContent, /Tracking unavailable/);
 });
