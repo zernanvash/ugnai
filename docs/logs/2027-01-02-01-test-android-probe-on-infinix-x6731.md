@@ -23,3 +23,4 @@ ADB disconnected during tracking. Camera release and alignment require separate 
 Run apksigner verify --verbose and aapt dump permissions against .cache/android/probe.apk. Use adb -s SERIAL install --no-incremental .cache/android/probe.apk on a clean device, then shell am start -W -S -n tech.ugnai.probe/.Probe. Read only the probe's accessibility labels and aggregate diagnostics. Compare shell dumpsys meminfo tech.ugnai.probe and shell dumpsys media.camera across retries. node --test apps/android-probe/practice.test.mjs passed 5/5. Complete the phone checklist and compare Chrome with the same inputs. Keep A01 open.
 
 ## Follow-ups
+- [2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui · Reduce tracking lag and clarify Android performance UI](2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md)

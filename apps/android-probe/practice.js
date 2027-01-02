@@ -6,12 +6,15 @@ let generation = 0;
 let opening = false;
 let dispose = () => {};
 
-function track(session, cameraMs) {
+function track(session, cameraMs, engine = el('mode').value || 'GPU') {
   const canvas = el('overlay'), ctx = canvas.getContext('2d');
-  const worker = new Worker('./hands.js');
+  const limit = el('limit').value === '1' ? 1 : 2;
+  const worker = new Worker('./hands.js', {name:engine + limit});
   const before = performance.now();
+  let busy = false, latest = -Infinity;
   let callback, last = -Infinity, since, count = 0, modelMs, detected = 0;
-  let closed = false;
+  let closed = false, sampledAt, windowStart, samples = 0, inference = 0, delay = 0;
+  el('engine').textContent = engine + ' / Starting...';
   dispose = () => {
     closed = true;
     worker.terminate();
@@ -21,16 +24,28 @@ function track(session, cameraMs) {
   function fail(reason) {
     if (closed) return;
     dispose();
+    if (engine === 'GPU') {
+      message.textContent = 'Switching to CPU...';
+      return track(session, cameraMs, 'CPU');
+    }
     message.textContent = 'Hand tracking unavailable. Preview only.';
-    el('stats').textContent = reason;
+    el('engine').textContent = 'Tracking failed / details';
+    el('stats').textContent = reason || 'Worker failed to load';
   }
   worker.onerror = e => fail(e.message);
   const next = () => { callback = video.requestVideoFrameCallback(frame); };
   async function frame(now, metadata) {
     if (closed) return;
-    const time = metadata.mediaTime * 1000;
-    if (time - last < 80) return next();
-    last = time;
+    next();
+    latest = metadata.mediaTime * 1000;
+    return submit();
+  }
+  async function submit() {
+    // Sample only the newest available frame when inference becomes idle.
+    if (closed || busy || latest - last < 32) return;
+    busy = true;
+    const time = last = latest;
+    sampledAt = performance.now();
     try {
       const bitmap = await createImageBitmap(video);
       if (closed || session !== generation) return bitmap.close();
@@ -41,7 +56,7 @@ function track(session, cameraMs) {
     if (closed) return;
     if (data.failure) return fail(data.failure);
     if (data.ready) {
-      since = performance.now();
+      windowStart = since = performance.now();
       modelMs = Math.round(since-before);
       return next();
     }
@@ -68,17 +83,31 @@ function track(session, cameraMs) {
     const hint = !points.length ? 'Show a hand in the frame.' :
       edge ? 'Move your hands toward the center.' : 'Hands in view.';
     if (message.textContent !== hint) message.textContent = hint;
-    const fps = count*1000/(performance.now()-since);
-    el('stats').textContent = 'Camera ' + cameraMs + ' ms / model ' + modelMs +
-      ' ms / ' + w + 'x' + h + ' / ' + fps.toFixed(1) + ' FPS / ' +
-      Math.round(latency) + ' ms inference / hands in ' + detected + '/' + count +
-      ' frames / handedness confidence ' + (handedness.map(v => v.toFixed(2)).join(', ') || 'n/a');
-    next();
+    const now = performance.now();
+    samples++;
+    inference += latency;
+    delay += now - sampledAt;
+    // Refresh numbers at most twice a second, independently of the overlay.
+    if (now - windowStart >= 500) {
+      el('fps').textContent = (samples*1000/(now-windowStart)).toFixed(1);
+      el('inference').textContent = Math.round(inference/samples);
+      el('delay').textContent = Math.round(delay/samples);
+      el('engine').textContent = engine + ' ' + limit + 'H / ' + (count*1000/(now-since)).toFixed(1) +
+        ' FPS average / ' + detected + '/' + count + ' with hands';
+      el('stats').textContent = 'Camera ' + cameraMs + ' ms / model ' + modelMs +
+        ' ms / ' + w + 'x' + h + ' / handedness confidence ' +
+        (handedness.map(v => v.toFixed(2)).join(', ') || 'n/a');
+      samples = inference = delay = 0;
+      windowStart = now;
+    }
+    busy = false;
+    submit();
   };
 }
 
 function finish(text = 'Camera off. Start again when ready.') {
   generation++;
+  el('consent').hidden = false;
   dispose();
   dispose = () => {};
   release(video.srcObject);
@@ -95,7 +124,9 @@ el('practice').onclick = () => {
   window.dispatchEvent(new Event('practice'));
   el('watch').hidden = true;
   el('panel').hidden = false;
-  start.focus();
+  el('readings').hidden = true;
+  start.textContent = 'Start Camera';
+  el('back').focus();
 };
 el('back').onclick = () => {
   finish('');
@@ -107,6 +138,9 @@ start.onclick = async () => {
   if (opening || start.hidden || document.hidden || el('panel').hidden) return;
   const session = ++generation;
   opening = true;
+  el('consent').hidden = true;
+  el('readings').hidden = true;
+  for (const id of ['fps','inference','delay']) el(id).textContent = '--';
   start.hidden = true;
   stop.hidden = false;
   message.textContent = 'Opening camera...';
@@ -126,6 +160,7 @@ start.onclick = async () => {
     if (session !== generation) return;
     const cameraMs = Math.round(performance.now()-before);
     message.textContent = 'Mirrored preview. Loading hand tracking...';
+    el('readings').hidden = false;
     el('stats').textContent = 'Start to playback ' + cameraMs + ' ms';
     try { track(session, cameraMs); }
     catch { message.textContent = 'Hand tracking unavailable. Preview only.'; }

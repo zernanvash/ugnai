@@ -1,40 +1,96 @@
 <!doctype html>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UGN.AI device test</title>
+
 <style>
-body{margin:20px auto;padding:0 20px;max-width:480px;font:16px system-ui;color:#153c44;background:#f6faf8}
-input,button,select{font:inherit;padding:12px;border:1px solid #678;border-radius:12px}
-button{background:#126459;color:white}canvas{display:block;width:100%;border-radius:18px;background:#dcf2ec}
-#frame{position:relative;transform:scaleX(-1)}
-video:not([hidden]){display:block;width:100%}
-#overlay{position:absolute;inset:0;height:100%;background:transparent}
-details{margin:12px 0}
-button:disabled{opacity:.65}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--action:oklch(44% .091 170);--muted:oklch(45% .033 174);--line:oklch(90% .015 166);accent-color:var(--action)}
+body{margin:0 auto;padding:12px 16px 20px;max-width:500px;font:16px/1.4 system-ui;color:oklch(26% .043 177);background:oklch(98.4% .006 162)}
+header,.row,.controls,.metrics{display:flex;align-items:center;gap:8px}
+header,.row{justify-content:space-between}
+header{margin-bottom:12px;font-weight:800;font-size:20px;letter-spacing:-.6px}
+small,summary,#stats,#statusText,.note{font-size:13px;color:var(--muted)}
+header small{letter-spacing:.6px;font-size:11px;text-transform:uppercase;padding:5px 10px;border-radius:20px;background:oklch(94% .042 166)}
+h1{margin:10px 0;font-size:23px;letter-spacing:-.5px}
+input,button,select,.toggle{font:inherit;color:inherit;border:1px solid var(--line);background:white;min-height:46px;border-radius:14px;padding:0 12px}
+button,select,.toggle{font-size:14px;font-weight:650}
+button:active{filter:brightness(.88)}
+:focus-visible{outline:3px solid oklch(52% .15 46);outline-offset:2px}
+button:disabled{opacity:.55}
+.primary,#play{background:var(--action);border:0;color:white}
+#query,.primary,canvas,video,#seek{display:block;width:100%}
+#stage{border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#ecfbf4,#bce4d9);overflow:hidden}
+#stage canvas{max-width:min(100%,43dvh);margin:auto}
+#seek{margin:0;padding:0;min-height:36px}
+.controls{flex-wrap:wrap;gap:6px}
+.controls>*{flex:1;padding:0 7px}
+.toggle{display:flex;align-items:center;justify-content:center;gap:4px}
+#loop{min-height:auto;margin:0}
+.note{margin:8px 0;text-align:center}
+#statusText{margin:6px 0;text-align:center;font-variant-numeric:tabular-nums}
+#frame{position:relative;transform:scaleX(-1);width:min(100%,36dvh);margin:auto;border-radius:20px;overflow:hidden;background:#132622}
+#frame:has(video[hidden]){display:none}
+#overlay{position:absolute;inset:0;height:100%}
+#message{margin:8px 0;text-align:center;font-weight:600;font-size:15px}
+#message:empty{display:none}
+#consent{background:white;border:1px solid var(--line);padding:18px;border-radius:18px;margin:8px 0 14px}
+#consent p{margin:6px 0 14px;color:var(--muted)}
+#consent label{display:block;margin-top:8px}
+#consent select{width:100%;margin-top:5px}
+#stop{background:#a63034}
+.metrics{margin:10px 0 4px;border-radius:16px;padding:12px 2px;background:#132622;color:#c0e1d9;text-align:center;gap:0;font-size:12px}
+.metrics div{flex:1}
+.metrics div+div{border-left:1px solid #41605b}
+.metrics b{display:block;font-size:20px;color:white;font-variant-numeric:tabular-nums}
+summary{padding:10px 0;font-weight:650}
+#stats{display:block;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:520px){
+  #frame{width:42%;float:left;margin-right:12px}
+  #frame video{max-height:70dvh;object-fit:contain}
+  #overlay{object-fit:contain}
+  #stop{width:52%}
+}
 </style>
-<strong>UGN.AI / Device test</strong>
+<header>UGN.AI <small>Device test</small></header>
 <main id=watch>
-<h1>Find a word</h1>
-<label>Try Hello or Kumusta<br><input type=search id=query size=18></label>
-<p id=result aria-live=polite>Hello / Kumusta</p>
-<p id=statusText role=status>Starting renderer...</p>
+<input type=search id=query aria-label="Find a word" placeholder="Search Hello or Kumusta">
+<h1 id=result aria-live=polite>Hello / Kumusta</h1>
 <div id=stage></div>
-<p>Synthetic arm exercise. This is not an FSL sign.</p>
-<input id=seek type=range aria-label="Playback position" min=0 max=2400 step=1 value=0 disabled style="width:100%;padding:0;height:32px">
+<p id=statusText>Starting renderer...</p>
+<input id=seek type=range aria-label="Playback position" min=0 max=2400 step=1 value=0 disabled>
+<div class=controls>
 <button id=play disabled>Play</button>
 <button id=turn disabled>Rotate</button>
 <select id=speed aria-label="Playback speed"><option value="1">1x</option><option value=".5">0.5x</option></select>
-<label><input type=checkbox id=loop> Loop</label>
-<p><button id=practice>Camera practice</button></p>
+<label class=toggle><input type=checkbox id=loop>Loop</label>
+</div>
+<p class=note>Synthetic movement only. This is not an FSL sign.</p>
+<button class=primary id=practice>Camera practice</button>
 </main>
 <section id=panel hidden>
-<h1>Camera practice</h1>
-<p>Optional. Use the front camera to check your framing. Images stay on this device, are never saved or sent, and are not scored.</p>
-<button id=start>Start Camera</button>
-<button id=stop hidden>Stop Camera</button>
-<button id=back>Back to Habi</button>
-<p role=status id=message></p>
-<details><summary>Engineering diagnostics</summary><output id=stats></output></details>
+<div class=row><h1>Hand tracking</h1><button id=back>Back to Habi</button></div>
+<div id=consent>
+<strong>Check your framing</strong>
+<p>Move your hand in the mirrored preview. Choose two hands to check both at once.</p>
+<p>Optional and on device. No recording, uploads, microphone or sign scoring.</p>
+<label>Hand limit<select id=limit><option value="1">One hand (speed test)</option><option value="2">Two hands</option></select></label>
+<label>Tracking mode<select id=mode><option value=GPU>Automatic (GPU first)</option><option value=CPU>CPU comparison</option></select></label>
+</div>
 <div id=frame><video hidden id=preview playsinline muted></video><canvas id=overlay aria-hidden=true></canvas></div>
+<p role=status id=message></p>
+<button class=primary id=start>Start Camera</button>
+<button class=primary id=stop hidden>Stop Camera</button>
+<div id=readings hidden>
+<div class=metrics>
+<div><b id=fps>--</b>Tracking FPS</div>
+<div><b id=inference>--</b>Inference ms</div>
+<div><b id=delay>--</b>Overlay ms</div>
+</div>
+<details><summary id=engine>Performance details</summary><output id=stats></output>
+<p class=note>Overlay time runs from the video callback to drawing the dots. It includes inference. Handedness confidence describes left versus right only.</p></details>
+</div>
 </section>
 <script type=importmap>{"imports":{"three":"./build/three.module.js"}}</script>
 <script type=module src="./practice.js"></script>

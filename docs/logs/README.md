@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui · Reduce tracking lag and clarify Android performance UI](2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md) | Infinix one-hand GPU test averaged 17.5 FPS |
 | [2027-01-02-01-test-android-probe-on-infinix-x6731 · Test Android probe on Infinix X6731](2027-01-02-01-test-android-probe-on-infinix-x6731.md) | Infinix hand detection confirmed, comparison pending |
 | [2027-01-01-08-measure-offline-hand-tracking-on-android · Measure offline hand tracking on Android](2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Offline inference ran on AVD, phone required |
 | [2027-01-01-07-gate-front-camera-in-android-practice · Gate front camera in Android practice](2027-01-01-07-gate-front-camera-in-android-practice.md) | Camera opened and released on AVD |

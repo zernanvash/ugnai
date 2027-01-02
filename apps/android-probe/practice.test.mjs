@@ -57,17 +57,23 @@ for (const action of ['stop','back','pagehide']) {
 }
 
 test('mirrored overlay uses intrinsic axes, one worker frame and no late draws', async () => {
-  let worker, callback, sent = 0, terminated = false;
+  let worker, callback, sent = 0, terminated = false, lastTime;
   const dots = [];
+  let now = 0;
   const {get, mediaDevices, stream} = setup({
+    performance: {now:() => now},
     Worker: class {
-      constructor() { worker = this; }
-      postMessage() { sent++; }
+      constructor(url, options) {
+        assert.equal(options.name, 'GPU1');
+        worker = this;
+      }
+      postMessage({time}) { sent++; lastTime = time; }
       terminate() { terminated = true; }
     },
     createImageBitmap: async () => ({})
   });
   mediaDevices.getUserMedia = async () => stream;
+  get('limit').value = '1';
   Object.assign(get('preview'), {
     videoWidth:480, videoHeight:640,
     requestVideoFrameCallback(fn) { callback = fn; return 1; },
@@ -84,22 +90,58 @@ test('mirrored overlay uses intrinsic axes, one worker frame and no late draws',
     await fn(0, {mediaTime});
   }
   await frame(1);
-  assert.equal(callback, null);
+  assert.equal(typeof callback, 'function');
+  now = 500;
   const result = {data:{points:[[{x:.25,y:.5}]], latency:30, handedness:[.91]}};
   worker.onmessage(result);
   assert.deepEqual(dots, [[120,320]]);
+  assert.equal(get('fps').textContent, '2.0');
+  assert.equal(get('inference').textContent, 30);
+  assert.equal(get('delay').textContent, 500);
   assert.match(get('message').textContent, /in view/);
   await frame(1);
   await frame(1.03);
   assert.equal(sent, 1);
   await frame(1.1);
   assert.equal(sent, 2);
+  await frame(1.2);
+  await frame(1.3);
+  assert.equal(sent, 2);
   result.data.points[0][0].x = .01;
   worker.onmessage(result);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sent, 3);
+  assert.equal(lastTime, 1300);
   assert.match(get('message').textContent, /center/);
   get('stop').onclick();
   worker.onmessage(result);
   assert.equal(dots.length, 2);
   assert.equal(terminated, true);
   assert.equal(callback, null);
+});
+
+test('GPU failure retries the original local worker on CPU without reopening camera', async () => {
+  const workers = [];
+  const {get, mediaDevices, stream, track} = setup({
+    Worker: class {
+      constructor(url, options) {
+        workers.push({url, name:options.name, worker:this});
+      }
+      terminate() { this.closed = true; }
+    }
+  });
+  let opens = 0;
+  mediaDevices.getUserMedia = async () => { opens++; return stream; };
+  get('overlay').getContext = () => ({});
+  await get('start').onclick();
+  workers[0].worker.onmessage({data:{failure:'Error'}});
+  assert.equal(workers[0].worker.closed, true);
+  assert.deepEqual(workers.map(w => [w.url,w.name]), [
+    ['./hands.js','GPU2'], ['./hands.js','CPU2']
+  ]);
+  assert.equal(opens, 1);
+  assert.equal(track.stops, 0);
+  get('stop').onclick();
+  assert.equal(workers[1].worker.closed, true);
+  assert.equal(track.stops, 1);
 });
