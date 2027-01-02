@@ -46,6 +46,7 @@ details and contributor media.
 
 | Change | Outcome |
 | --- | --- |
+| [2027-01-02-10-clarify-accessible-framing-and-retry-guidance · Clarify accessible framing and retry guidance](2027-01-02-10-clarify-accessible-framing-and-retry-guidance.md) | Mirrored cues tested and camera release verified |
 | [2027-01-02-09-automate-emulator-guest-and-habi-regression-checks · Automate emulator guest and Habi regression checks](2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md) | Android 14 smoke test passed twice |
 | [2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback · Inspect Habi hands and guard per-word playback](2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md) | Hand views tested, no approved demonstrations bundled |
 | [2027-01-02-07-guide-a-private-camera-framing-check · Guide a private camera framing check](2027-01-02-07-guide-a-private-camera-framing-check.md) | Opt-in framing and automatic release tested with simulations |

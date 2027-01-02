@@ -170,10 +170,10 @@ async function trackingSession(guided = false) {
   });
   await get('start').onclick();
   worker.onmessage({data:{ready:true}});
-  async function frame(n, x=.5, gap=100) {
+  async function frame(n, x=.5, gap=100, y=.5) {
     await callback(now, {mediaTime:now/1000});
     now += gap;
-    const points = Array(n).fill(Array(21).fill({x,y:.5}));
+    const points = Array(n).fill(Array(21).fill({x,y}));
     worker.onmessage({data:{points,latency:80,handedness:[]}});
   }
   return {frame, get, track};
@@ -225,4 +225,19 @@ test('guided mode releases the camera if tracking cannot initialize', async () =
   assert.equal(track.stops, 1);
   assert.equal(get('preview').srcObject, null);
   assert.match(get('message').textContent, /Tracking unavailable/);
+});
+
+test('mirrored guidance points inward and announces halfway once per hold', async () => {
+  const {get, frame} = await trackingSession(true);
+  await frame(0);
+  assert.match(get('message').textContent, /both hands/);
+  for (const [x,y,direction] of [[.01,.5,'left'],[.98,.5,'right'],[.5,.01,'down'],[.5,.98,'up']]) {
+    await frame(2,x,100,y);
+    assert.equal(get('message').textContent, 'Move ' + direction + ' toward the center.');
+  }
+  for (let i=0;i<12;i++) await frame(2);
+  assert.equal(get('message').textContent, 'One second left.');
+  await frame(1);
+  assert.equal(get('hold').value, 0);
+  get('stop').onclick();
 });

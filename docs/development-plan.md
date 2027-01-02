@@ -14,6 +14,8 @@ On 1 January 2027 the owner chose an **installable Android app for pilot testers
 
 [Android 0.2.0-dev](logs/2027-01-02-07-guide-a-private-camera-framing-check.md) adds an optional framing check. [Clean install and large text](logs/2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android.md) were exercised on Android 14 emulators. A06 still needs a permitted sign and reviewed guidance.
 
+[0.3.0-dev](logs/2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md) adds hand inspection, a gated loader with no released sign clips, [automated emulator checks](logs/2027-01-02-09-automate-emulator-guest-and-habi-regression-checks.md) and [framing prompts](logs/2027-01-02-10-clarify-accessible-framing-and-retry-guidance.md). Content clearance and physical comparison remain open.
+
 ## First walkthrough
 
 1. Install and launch the pilot build. Browse without an account or camera prompt.

@@ -94,7 +94,8 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
       canvas.height = h;
     }
     ctx.clearRect(0,0,w,h);
-    let edge = false;
+    // The preview mirrors x, so low source x appears on the right.
+    const directions = new Set();
     let incomplete = false;
     for (const hand of points) {
       if (hand.length !== 21) incomplete = true;
@@ -103,7 +104,10 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
           incomplete = true;
           continue;
         }
-        if (Math.min(x,1-x,y,1-y) < .06) edge = true;
+        if (x < .06) directions.add('left');
+        if (x > .94) directions.add('right');
+        if (y < .06) directions.add('down');
+        if (y > .94) directions.add('up');
         ctx.beginPath();
         ctx.arc(x*w,y*h,Math.max(3,w/100),0,Math.PI*2);
         ctx.fillStyle = '#ffdf56';
@@ -111,8 +115,10 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
         ctx.stroke();
       }
     }
-    let hint = !points.length ? 'Show a hand in the frame.' :
-      edge ? 'Move your hands toward the center.' :
+    const edge = directions.size > 0;
+    let hint = !points.length ? (limit === 2 ? 'Show both hands in the frame.' : 'Show one hand in the frame.') :
+      directions.size > 1 ? 'Move your hands toward the center.' :
+      edge ? 'Move ' + [...directions][0] + ' toward the center.' :
       limit === 2 && points.length === 1 ? 'Bring your other hand into view.' :
       limit === 2 ? 'Both hands in view.' : 'Hand in view.';
     const now = performance.now();
@@ -124,7 +130,7 @@ function track(session, cameraMs, engine = el('mode').value || 'GPU') {
       }
       if (clear && now - sampledAt <= 500) {
         centeredSince ??= last;
-        hint = 'Stay in frame for two seconds.';
+        hint = last - centeredSince >= 1000 ? 'One second left.' : 'Stay in frame for two seconds.';
       } else if (clear) hint = 'Tracking is slow. Try one hand or another mode.';
       else if (incomplete) hint = 'Show all your fingers clearly.';
       previous = last;
@@ -166,6 +172,7 @@ function finish(text = 'Camera off. Start again when ready.') {
   start.disabled = opening;
   start.textContent = 'Retry camera';
   message.textContent = text;
+  if (text && !opening && !document.hidden) start.focus();
 }
 
 el('practice').onclick = () => {
@@ -225,6 +232,7 @@ start.onclick = async () => {
   } finally {
     opening = false;
     start.disabled = false;
+    if (session !== generation && !document.hidden && !el('panel').hidden) start.focus();
   }
 };
 window.stopPractice = () => { if (!stop.hidden) finish(); };

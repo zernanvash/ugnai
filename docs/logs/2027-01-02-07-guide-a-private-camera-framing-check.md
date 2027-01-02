@@ -22,3 +22,4 @@ node --test apps/android-probe/*.test.mjs passed 14/14 including automatic stop,
 
 ## Follow-ups
 - [2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback · Inspect Habi hands and guard per-word playback](2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md)
+- [2027-01-02-10-clarify-accessible-framing-and-retry-guidance · Clarify accessible framing and retry guidance](2027-01-02-10-clarify-accessible-framing-and-retry-guidance.md)

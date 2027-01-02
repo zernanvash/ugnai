@@ -145,15 +145,15 @@ button,.toggle,#query,#category,#consent select{padding-block:6px}
 <strong>Check your framing</strong>
 <p>Move your hand in the mirrored preview. Choose two hands to check both at once.</p>
 <p>Optional and on device. No recording, uploads, microphone or sign scoring.</p>
-<label><input type=checkbox id=guided>Two-second framing check</label>
-<small>When checked, keep your hands in view for two seconds. The camera then turns off.</small>
+<label><input type=checkbox id=guided aria-describedby="guideHelp">Two-second framing check</label>
+<small id=guideHelp>Keep your hands inside the frame for two seconds. Moving out resets the timer. The camera stops when you finish.</small>
 <label>Hand limit<select id=limit><option value="1">One hand</option><option value="2">Two hands</option></select></label>
 <label>Tracking mode<select id=mode><option value=GPU>Auto (GPU first)</option><option value=CPU>CPU comparison</option></select></label>
 </div>
-<div id=frame><video hidden id=preview playsinline muted></video><canvas id=overlay aria-hidden=true></canvas></div>
-<p role=status id=message></p>
-<progress hidden id=hold value=0 max=2000 aria-label="Time in frame"></progress>
-<button class=primary id=start>Start Camera</button>
+<div id=frame><video hidden id=preview aria-label="Mirrored front camera" playsinline muted></video><canvas id=overlay aria-hidden=true></canvas></div>
+<p role=status aria-atomic=true id=message></p>
+<progress hidden id=hold value=0 max=2000 aria-label="Two-second framing progress"></progress>
+<button class=primary id=start aria-describedby="message">Start Camera</button>
 <button class=primary id=stop hidden>Stop Camera</button>
 <div id=readings hidden>
 <div class=metrics>
