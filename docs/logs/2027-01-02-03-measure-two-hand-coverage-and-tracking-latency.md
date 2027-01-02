@@ -21,3 +21,4 @@ The old counter could not establish simultaneous detection. The accessibility qu
 node --test apps/android-probe/practice.test.mjs first reproduced a misleading Hands in view message with one hand in two-hand mode. All 7 tests passed after the change, including synthetic counts 0, 1, 2, 2 over 400 ms yielding 2/4 both hands, 10 FPS, 80 ms inference and 100 ms overlay. Physical performance remains open on [A01](../../WORKBOARD.md).
 
 ## Follow-ups
+- [2027-01-02-04-run-remote-android-checks-on-isolated-emulator · Run remote Android checks on isolated emulator](2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md)

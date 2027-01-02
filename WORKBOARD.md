@@ -16,7 +16,7 @@ This is the only active task list. Ready means work can begin. Waiting names a d
 
 | ID | State | Lead | Task and evidence required |
 | --- | --- | --- | --- |
-| A01 | [Separate hand counts tested](docs/logs/2027-01-02-03-measure-two-hand-coverage-and-tracking-latency.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
+| A01 | [Remote CPU emulator verified](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md) | Engineering | Compare Android delivery paths on one physical phone. Record an install, cold launch, one lookup, Habi playback and camera start/stop. Record failures and choose the path in the decision log. [Test plan](docs/development-plan.md#android-feasibility) |
 | A02 | [Review pending](docs/logs/2027-01-01-03-assess-android-pilot-feasibility-and-hello-clearance.md) | Owner + reviewer liaison | Inventory pilot candidates, starting with Hello. Identify the source, permitted audience, license and signer permissions, attribution, variant and reviewers. Record only aggregate status and blockers here. |
 | A03 | Waiting for A01 | Engineering | Build a repeatable installable Android package. A clean install and upgrade both open the intended app with a visible build version and no development laptop dependency. |
 | A04 | Waiting for A03 | Engineering | Ship the guest lookup flow inside the test build. Verify English and Filipino search, categories, distinct meanings, empty results, back navigation and connection loss. |
@@ -32,7 +32,7 @@ Review each Friday. Update the row, link the build or test log and move incomple
 | Review date | Evidence and outcome | Blocker or decision | Next action |
 | --- | --- | --- | --- |
 | 1 Jan 2027 | [Planning baseline](docs/logs/2027-01-01-02-prioritize-core-phone-release-and-consolidate-delivery-tracking.md) · [Android probe and camera evidence](docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md) | Android route undecided. Pilot content clearance pending. | A01 and A02 |
-| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
+| 8 Jan 2027 | [Infinix tracking tests](docs/logs/2027-01-02-02-reduce-tracking-lag-and-clarify-android-performance-ui.md), [remote emulator](docs/logs/2027-01-02-04-run-remote-android-checks-on-isolated-emulator.md), Chrome comparison pending | Record device, build, playback and camera results | Choose a route or schedule the smallest retest |
 
 ## Scope control
 

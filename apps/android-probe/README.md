@@ -27,3 +27,27 @@ Choose One hand for a speed test or Two hands for bilateral movement. Automatic 
 The three readings refresh in windows of at least 500 ms. Tracking FPS counts completed results. Inference measures model work. Overlay measures bitmap sampling through canvas draw submission, excluding sensor and display lag. After Stop the readings switch to averages over all completed frames through the last result, including the final partial window. Expand the engine summary for startup details. Camera time includes any permission wait. Model time includes worker startup. The summary shows session average FPS and the selected hand limit (1H or 2H). The fraction counts frames reaching the selected hand limit. Expand the summary for separate counts of zero, one and, in two-hand mode, both hands. Handedness confidence describes left/right classification only. No numeric tracking probability or sign grade is inferred.
 
 On a physical phone record Android and WebView versions, cold and repeat timings, preview orientation and hand alignment in both orientations, lighting and dropout behavior, Stop responsiveness and app plus renderer memory across ten retries. Compare with Chrome on the same device before choosing a delivery architecture. Record only aggregate observations. See [emulator evidence](../../docs/logs/2027-01-01-08-measure-offline-hand-tracking-on-android.md).
+
+## Remote development on the Test AVD
+
+Use emulator-5580 only during remote work. This local Android 14 AVD uses synthetic front video and no host webcam. The probe preselects CPU on ranchu emulator hardware because GPU inference with SwiftShader exited during testing. Keep the physical phone profile separate.
+
+From the repository root on this Windows host, if the emulator is stopped:
+
+~~~powershell
+$sdk = "$env:LOCALAPPDATA/Android/Sdk"
+$env:ANDROID_AVD_HOME = "$pwd/.cache/emu"
+Start-Process "$sdk/emulator/emulator.exe" -WindowStyle Hidden -ArgumentList '-avd Test -port 5580 -no-window -no-snapshot -no-audio -gpu swiftshader_indirect -feature -Vulkan -camera-front emulated -camera-back none -memory 2048 -no-boot-anim'
+~~~
+
+Check boot completion (1) before installing. Rebuild after source changes.
+
+~~~powershell
+$adb = "$env:LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+& $adb -s emulator-5580 shell getprop sys.boot_completed
+python apps/android-probe/build.py
+& $adb -s emulator-5580 install --no-incremental -r .cache/android/probe.apk
+& $adb -s emulator-5580 shell am start -W -S -n tech.ugnai.probe/.Probe
+~~~
+
+Use Two hands and CPU comparison. Expect no hand detections on the synthetic sensor. Confirm Stop and Home disconnect the camera with adb shell dumpsys media.camera on the same serial. Run node --test apps/android-probe/practice.test.mjs for simulated partial and simultaneous detections. Phone speed and motion alignment cannot be inferred from this AVD.

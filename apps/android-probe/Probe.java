@@ -65,6 +65,12 @@ public final class Probe extends Activity {
             }
         });
         view.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) {
+                // Software GL on the remote AVD can crash during GPU inference.
+                if ("ranchu".equals(android.os.Build.HARDWARE) && (ROOT + "index.html").equals(url)) {
+                    v.evaluateJavascript("document.getElementById('mode').value='CPU'", null);
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
                 return true;
             }
