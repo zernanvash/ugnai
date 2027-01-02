@@ -11,7 +11,7 @@ for (const file of ['001.sql', 'demo.sql']) {
 const words = db.prepare('SELECT english, filipino, definition, category FROM concept_versions WHERE displayed = 1').all();
 db.close();
 
-async function open(ok = true) {
+async function open(ok = true, data = words) {
   const nodes = {};
   function element() {
     return {
@@ -27,12 +27,12 @@ async function open(ok = true) {
   const events = [];
   const window = {
     scrollTo(x,y) { this.scrollY = y; },
-    dispatchEvent(event) { events.push(event.type); }
+    dispatchEvent(event) { events.push(event.type); this.word = event.word; }
   };
   await vm.runInNewContext(readFileSync(new URL('./dictionary.js', import.meta.url),'utf8'), {
     window, Event, document:{getElementById:get, createElement:element},
     Option:class { constructor(label) { this.label = label; } },
-    fetch:async () => ({ok, json:async () => words})
+    fetch:async () => ({ok, json:async () => data})
   });
   return {get, window, events, rows:get('entries')};
 }
@@ -106,4 +106,19 @@ test('previous and next stay in filtered results and restore the active row', as
   assert.equal(get('category').value, 'Greetings');
   get('reset').onclick();
   assert.equal(get('reset').hidden, true);
+});
+
+test('lab never inherits a previous word demonstration', async () => {
+  const demo = {file:'pose-test.json', credit:'Generated', variant:'Synthetic'};
+  const {get, rows, window} = await open(true, [{...words[0],demo}, words[1]]);
+  rows.children[0].onclick();
+  assert.equal(get('exercise').textContent, 'Watch Habi');
+  get('exercise').onclick();
+  assert.equal(window.word.demo,demo);
+  window.probeBack();
+  window.probeBack();
+  rows.children[1].onclick();
+  assert.match(get('unavailable').textContent, /No approved/);
+  get('exercise').onclick();
+  assert.equal(window.word,null);
 });

@@ -10,7 +10,7 @@ Search Light and check both Liwanag and Magaan. Previous and Next follow the fil
 
 ## Reproduce on Windows
 
-Use the installed web dependencies, Python 3, JDK 24, Android SDK platform 35 and Build Tools 36.0.0. From the repository root run the following in PowerShell. Select the intended test device explicitly.
+Use Node 24, the installed web dependencies, Python 3, JDK 24, Android SDK platform 35 and Build Tools 36.0.0. From the repository root run the following in PowerShell. Select the intended test device explicitly.
 
 ```powershell
 python apps/android-probe/build.py
@@ -25,6 +25,12 @@ Keep the generated debug key and APK local. Use the same key for update tests. N
 Record Android and WebView versions and whether the device is physical or emulated. Compare Android launch time with the separate in-page render timer. Open Habi lab. Confirm the mesh appears, rotate it, background the app and return. Enter Kumusta and Hello separately. Both should show Hello / Kumusta. An unrelated term should show No matches and Clear filters.
 
 If rendering fails, record the visible message and verify WebGL 2 availability. A pass only establishes basic rendering. Next compare actual playback on the web and inside Android using a permitted fixture. Open Camera practice, read the notice and select Start Camera. Deny and retry, then allow. Verify Stop Camera, Home, Back to Habi and reopening without automatic capture. Run node --test apps/android-probe/*.test.mjs with Node 24.
+
+## Habi inspection
+
+Left hand and Right hand refer to Habi. Full view restores the front camera angle. Joints overlays the rig points. Rotate in 45-degree steps. Restart and the 100 ms controls pause playback. The synthetic exercise is separate from dictionary signs.
+
+The checked-in approved.json list stays empty until rights and review are documented. Each internal-only entry needs a distinct id, concept ID in concept, credit, variant, clearanceRef, audience internal-android, sha256 of the exact reviewed JSON, and true ownerApproved, derivativeDistribution, educatorReviewed and fidelityReviewed flags. One entry per concept is supported in this probe. Use only explicitly cleared files under approved/<id>.json with matching id and concept and the web baked timeline fields. Never put research exports, permissions documents or identifiable signer details here. See [clearance log](../../docs/logs/2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md).
 
 ## Optional framing check
 

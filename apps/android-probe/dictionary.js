@@ -22,6 +22,11 @@ function openWord(index) {
   el('translation').textContent = word.filipino;
   el('definition').textContent = word.definition;
   el('group').textContent = word.category;
+  el('exercise').textContent = word.demo ? 'Watch Habi' : 'Open Habi movement test';
+  el('unavailable').textContent = word.demo
+    ? word.demo.variant + ' / ' + word.demo.credit
+    : 'Sample entry. No approved sign demonstration is available for this word.';
+  el('testNote').hidden = Boolean(word.demo);
   show('detail');
   el('word').focus({preventScroll:true});
 }
@@ -60,7 +65,9 @@ function openLab() {
   }
   show('watch');
   el('leaveLab').focus();
-  window.dispatchEvent(new Event('loadPlayer'));
+  const event = new Event('loadPlayer');
+  event.word = selected?.demo ? selected : null;
+  window.dispatchEvent(event);
 }
 
 window.probeBack = () => {

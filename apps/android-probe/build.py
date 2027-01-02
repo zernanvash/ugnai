@@ -30,7 +30,7 @@ for name in ["build/three.module.js", "build/three.core.js", "examples/jsm/loade
     target = assets / name
     target.parent.mkdir(parents=True, exist_ok=True)
     copyfile(three / name, target)
-for name in ["practice.js", "hands.js", "dictionary.js"]:
+for name in ["practice.js", "hands.js", "dictionary.js", "player.js"]:
     copyfile(src / name, assets / name)
 # Read only the checked-in fixtures, never a developer database or media files.
 db = sqlite3.connect(":memory:")
@@ -45,6 +45,7 @@ db.close()
 if not words or len({word["id"] for word in words}) != len(words):
     raise ValueError("Expected one displayed entry per dictionary concept")
 (assets / "words.json").write_text(json.dumps(words), encoding="utf-8")
+command("node", src / "prepare-player.mjs", assets)
 manifest = ElementTree.parse(src / "AndroidManifest.xml").getroot()
 version = manifest.attrib["{http://schemas.android.com/apk/res/android}versionName"]
 page = (src / "index.html").read_text(encoding="utf-8")

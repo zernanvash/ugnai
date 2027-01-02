@@ -28,3 +28,4 @@ Node 24.13.0 passed all 22 tests in encyclopedia.test.mjs, deterministic-playbac
 
 Record phone model, Android and runtime versions, build and network. For each runtime time cold launch, search Kumusta and Hello, replay and slow Habi, deny then grant camera, stop, background, resume and retry. Check camera indicator, frame drops, inference latency, crashes and memory pressure. Leave any unmeasured field open. Record the delivery decision after comparing both runs.
 - [2027-01-01-04-build-isolated-android-device-probe · Build isolated Android device probe](2027-01-01-04-build-isolated-android-device-probe.md)
+- [2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback · Inspect Habi hands and guard per-word playback](2027-01-02-08-inspect-habi-hands-and-guard-per-word-playback.md)

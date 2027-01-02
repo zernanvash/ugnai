@@ -82,6 +82,11 @@ button,.toggle,#query,#category,#consent select{padding-block:6px}
 #guided{min-height:0;width:20px;height:20px;vertical-align:middle;margin-right:8px}
 #hold{display:block;width:100%;margin:6px auto;max-width:320px}
 #stop{position:sticky;bottom:8px;z-index:1}
+#views{margin-top:8px}
+#views [aria-pressed=true]{background:oklch(94% .042 166);border-color:var(--action);color:var(--action)}
+#joints{margin:0;min-height:0}
+#watch .controls+.controls{margin-top:6px}
+#watch #stage{width:min(100%,37dvh);margin:auto}
 </style>
 <header>UGN.AI <small>Test {{version}}</small></header>
 <main id=library>
@@ -107,12 +112,17 @@ button,.toggle,#query,#category,#consent select{padding-block:6px}
 </article>
 <p id=unavailable>Sample entry. No approved sign demonstration is available for this word.</p>
 <button id=exercise class=primary>Open Habi movement test</button>
-<p class=note>The test uses the same synthetic movement for every entry.</p>
+<p id=testNote class=note>The test uses the same synthetic movement for every entry.</p>
 </section>
 <section hidden id=watch>
-<div class=row><h1>Habi lab</h1><button id=leaveLab>Back</button></div>
-<div id=stage></div>
-<p id=statusText>Starting renderer...</p>
+<div class=row><h1 id=playerTitle>Habi lab</h1><button id=leaveLab>Back</button></div>
+<div id=stage role=img aria-label="Habi movement preview"></div>
+<div class=controls id=views role=group aria-label="Choose which hand to inspect">
+<button data-focus=Both aria-pressed=true>Full view</button>
+<button data-focus=Left aria-pressed=false>Left hand</button>
+<button data-focus=Right aria-pressed=false>Right hand</button>
+</div>
+<div class=row><small id=clock></small><small id=statusText>Starting renderer...</small></div>
 <input id=seek type=range aria-label="Playback position" min=0 max=2400 step=1 value=0 disabled>
 <div class=controls>
 <button id=play disabled>Play</button>
@@ -120,7 +130,13 @@ button,.toggle,#query,#category,#consent select{padding-block:6px}
 <select id=speed aria-label="Playback speed"><option value="1">1x</option><option value=".5">0.5x</option></select>
 <label class=toggle><input type=checkbox id=loop>Loop</label>
 </div>
-<p class=note>Synthetic movement only. This is not an FSL sign.</p>
+<div class=controls>
+<button id=restart>Restart</button>
+<button id=stepBack aria-label="Back 100 milliseconds">-0.1 s</button>
+<button id=stepNext aria-label="Forward 100 milliseconds">+0.1 s</button>
+<label class=toggle><input type=checkbox id=joints>Joints</label>
+</div>
+<p id=motionNote class=note>Synthetic movement only. This is not an FSL sign.</p>
 <button class=primary id=practice>Camera practice</button>
 </section>
 <section id=panel hidden>
@@ -151,89 +167,5 @@ button,.toggle,#query,#category,#consent select{padding-block:6px}
 </section>
 <script type=importmap>{"imports":{"three":"./build/three.module.js"}}</script>
 <script type=module src="./practice.js"></script>
-<script>
-const byId = id => document.getElementById(id);
-</script>
 <script type=module src="./dictionary.js"></script>
-<script type=module>
-window.addEventListener('loadPlayer', async () => {
-const started = performance.now();
-const report = text => byId('statusText').textContent = text;
-try {
-  const T = await import('three');
-  const {GLTFLoader} = await import('./examples/jsm/loaders/GLTFLoader.js');
-  const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(36, 1, 0.01, 100);
-  const loadStart = performance.now();
-  const {scene:model} = await new GLTFLoader().loadAsync('./Habi.glb');
-  const loadMs = Math.round(performance.now()-loadStart);
-  const bounds = new T.Box3().setFromObject(model);
-  model.position.sub(bounds.getCenter(new T.Vector3()));
-  camera.position.z = bounds.getSize(new T.Vector3()).length() * 1.7;
-  scene.add(model, new T.HemisphereLight(0xffffff, 0xe7e7ff, 2.4));
-  renderer.setSize(480,480,false);
-  byId('stage').append(renderer.domElement);
-  const arms = ['Left', 'Right'].map((side, index) => {
-    const bone = model.getObjectByName('mixamorig' + side + 'Arm');
-    if (!bone?.isBone) throw new Error('Missing ' + side + ' upper arm');
-    // Convert the front-facing rotation axis into the bone parent's rest space.
-    const axis = new T.Vector3(0, 0, index ? -1 : 1)
-      .applyQuaternion(bone.parent.getWorldQuaternion(new T.Quaternion()).invert());
-    return {bone, axis, rest: bone.quaternion.clone()};
-  });
-  const seek = byId('seek'), play = byId('play');
-  const duration = Number(seek.max);
-  let position = 0, last = 0, request = null;
-  function draw() {
-    const edge = Math.min(position, duration - position);
-    const t = Math.min(1, edge / 450);
-    const angle = t*t*(3-2*t) * (0.65 - 0.25*Math.sin(Math.PI*position/duration)**2);
-    for (const {bone, axis, rest} of arms) {
-      bone.quaternion.setFromAxisAngle(axis, angle).multiply(rest);
-    }
-    renderer.render(scene, camera);
-    seek.value = position;
-  }
-  function pause() {
-    if (request !== null) cancelAnimationFrame(request);
-    request = null;
-    play.textContent = position === duration ? 'Replay' : 'Play';
-  }
-  let frames = 0, since = 0;
-  function tick(now) {
-    frames++;
-    if (now - since >= 1000) {
-      report('Habi load ' + loadMs + ' ms / ' + (frames*1000/(now-since)).toFixed(1) + ' FPS');
-      frames = 0;
-      since = now;
-    }
-    position += Math.max(0, now-last) * Number(byId('speed').value);
-    last = now;
-    if (byId('loop').checked) position %= duration;
-    position = Math.min(position, duration);
-    draw();
-    if (position === duration) pause();
-    else request = requestAnimationFrame(tick);
-  }
-  play.onclick = () => {
-    if (request !== null) return pause();
-    if (position === duration) position = 0;
-    since = last = performance.now();
-    frames = 0;
-    play.textContent = 'Pause';
-    request = requestAnimationFrame(tick);
-  };
-  seek.oninput = () => { position = Number(seek.value); pause(); draw(); };
-  byId('turn').onclick = () => { scene.rotation.y += Math.PI / 4; draw(); };
-  document.addEventListener('visibilitychange', () => document.hidden ? pause() : draw());
-  window.addEventListener('pagehide', pause);
-  window.addEventListener('blur', pause);
-  window.addEventListener('practice', pause);
-  window.addEventListener('leaveLab', pause);
-  draw();
-  report('Habi rendered in ' + Math.round(performance.now()-started) + ' ms (load ' + loadMs + ' ms)');
-  play.disabled = seek.disabled = byId('turn').disabled = false;
-} catch (error) { report('Renderer failed: ' + error.message); }
-}, {once:true});
-</script>
+<script type=module src="./player.js"></script>
