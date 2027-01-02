@@ -23,3 +23,4 @@ Stacked sticky filters took nearly half of the 568x320 screen. Moved them side b
 See the linked [smoke instructions](../../apps/android-probe/README.md#offline-dictionary-check). Verify a fresh install independently and check increased text scale on the emulator. Keep A01 and A02 open.
 
 ## Follow-ups
+- [2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android · Improve dictionary navigation and large text on Android](2027-01-02-06-improve-dictionary-navigation-and-large-text-on-android.md)

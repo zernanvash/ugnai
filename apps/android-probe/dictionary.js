@@ -1,36 +1,43 @@
 const el = id => document.getElementById(id);
 const query = el('query'), category = el('category');
-let words = [], selected, listTop = 0, lastButton;
+let words = [], rows = [], selected, listTop = 0, lastButton;
 
 function show(page) {
   for (const id of ['library','detail','watch']) el(id).hidden = id !== page;
   window.scrollTo(0, page === 'library' ? listTop : 0);
 }
 
-function openWord(word, button) {
-  listTop = window.scrollY;
-  lastButton = button;
+function openWord(index) {
+  if (!rows[index]) return;
+  if (!selected) listTop = window.scrollY;
+  const word = rows[index];
+  lastButton = el('entries').children[index];
   selected = word;
+  el('position').textContent = (index + 1) + ' of ' + rows.length;
+  el('previous').disabled = index === 0;
+  el('next').disabled = index === rows.length - 1;
+  el('previous').onclick = () => openWord(index - 1);
+  el('next').onclick = () => openWord(index + 1);
   el('word').textContent = word.english;
   el('translation').textContent = word.filipino;
   el('definition').textContent = word.definition;
   el('group').textContent = word.category;
   show('detail');
-  el('word').focus();
+  el('word').focus({preventScroll:true});
 }
 
 function render() {
   const term = query.value.trim().toLowerCase().replace(/\s+/g, ' ');
-  const rows = words.filter(word =>
+  rows = words.filter(word =>
     (!category.value || category.value === word.category) &&
     [word.english, word.filipino].some(label => label.toLowerCase().includes(term)));
   el('matches').textContent = rows.length
     ? rows.length + (rows.length === 1 ? ' sample entry' : ' sample entries')
     : 'No matches. Try another word or category.';
-  el('reset').hidden = rows.length > 0;
+  el('reset').hidden = !term && !category.value;
   const entries = el('entries');
   entries.replaceChildren();
-  for (const word of rows) {
+  for (const [index, word] of rows.entries()) {
     const button = document.createElement('button');
     button.className = 'entry';
     button.append(word.english);
@@ -40,7 +47,7 @@ function render() {
     const group = document.createElement('small');
     group.textContent = word.category;
     button.append(translation, group);
-    button.onclick = () => openWord(word, button);
+    button.onclick = () => openWord(index);
     entries.append(button);
   }
   window.scrollTo(0,0);
@@ -67,6 +74,7 @@ window.probeBack = () => {
     selected = null;
     show('library');
     lastButton.focus({preventScroll:true});
+    lastButton.scrollIntoView?.({block:'nearest'});
   } else return false;
   return true;
 };

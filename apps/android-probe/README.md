@@ -6,7 +6,7 @@ Internal engineering build only. Android 11 or later and a current WebView are n
 
 The version badge comes from AndroidManifest.xml. build.py uses only the checked-in web fixture schema and seed in memory and exports the displayed concept IDs, bilingual labels, definitions and categories. Do not substitute a user database. There are no review badges or permitted sign clips in this sample.
 
-Search Light and check both Liwanag and Magaan. Select each meaning, then use Android Back. Search Tubig, choose Greetings, verify the empty state and clear filters. Choose Greetings again and open Hello. Enter Habi lab, play the synthetic movement, open Camera practice and use Back to return through the player and detail to the same filtered list. Dictionary browsing must not request camera access.
+Search Light and check both Liwanag and Magaan. Previous and Next follow the filtered list. Clear filters is available even when there are matches. At 200% Android text verify both 320x568 and 568x320 layouts. Select each meaning, then use Android Back. Search Tubig, choose Greetings, verify the empty state and clear filters. Choose Greetings again and open Hello. Enter Habi lab, play the synthetic movement, open Camera practice and use Back to return through the player and detail to the same filtered list. Dictionary browsing must not request camera access.
 
 ## Reproduce on Windows
 

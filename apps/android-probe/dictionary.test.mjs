@@ -84,3 +84,26 @@ test('missing local data leaves the engineering lab accessible', async () => {
   window.probeBack();
   assert.equal(get('library').hidden, false);
 });
+
+test('previous and next stay in filtered results and restore the active row', async () => {
+  const {get, rows, window} = await open();
+  get('category').value = 'Greetings';
+  get('category').onchange();
+  assert.equal(get('reset').hidden, false);
+  assert.equal(rows.children.length, 3);
+  rows.children[0].onclick();
+  assert.equal(get('previous').disabled, true);
+  get('next').onclick();
+  assert.equal(get('position').textContent, '2 of 3');
+  get('next').onclick();
+  assert.equal(get('next').disabled, true);
+  get('previous').onclick();
+  assert.equal(get('word').textContent, rows.children[1].children[0]);
+  let focused = false;
+  rows.children[1].focus = () => { focused = true; };
+  window.probeBack();
+  assert.equal(focused, true);
+  assert.equal(get('category').value, 'Greetings');
+  get('reset').onclick();
+  assert.equal(get('reset').hidden, true);
+});
