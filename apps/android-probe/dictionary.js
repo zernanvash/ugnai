@@ -36,6 +36,13 @@ function render() {
   rows = words.filter(word =>
     (!category.value || category.value === word.category) &&
     [word.english, word.filipino].some(label => label.toLowerCase().includes(term)));
+  if (term) {
+    const rank = word => Math.min(...[word.english, word.filipino].map(label => {
+      const value = label.toLowerCase();
+      return value === term ? 0 : value.startsWith(term) ? 1 : 2;
+    }));
+    rows.sort((a,b) => rank(a) - rank(b));
+  }
   el('matches').textContent = rows.length
     ? rows.length + (rows.length === 1 ? ' sample entry' : ' sample entries')
     : 'No matches. Try another word or category.';
@@ -51,6 +58,7 @@ function render() {
     translation.textContent = word.filipino;
     const group = document.createElement('small');
     group.textContent = word.category;
+    group.hidden = Boolean(category.value);
     button.append(translation, group);
     button.onclick = () => openWord(index);
     entries.append(button);
@@ -81,7 +89,10 @@ window.probeBack = () => {
     selected = null;
     show('library');
     lastButton.focus({preventScroll:true});
-    lastButton.scrollIntoView?.({block:'nearest'});
+    const top = lastButton.getBoundingClientRect?.().top;
+    if (top < el('filters').getBoundingClientRect?.().bottom || top > window.innerHeight - 70) {
+      lastButton.scrollIntoView({block:'center'});
+    }
   } else return false;
   return true;
 };

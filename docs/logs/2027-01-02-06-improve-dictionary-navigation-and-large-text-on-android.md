@@ -22,3 +22,4 @@ The final combined build upgraded the original Test AVD via adb -s emulator-5580
 
 ## Follow-ups
 - [2027-01-02-07-guide-a-private-camera-framing-check · Guide a private camera framing check](2027-01-02-07-guide-a-private-camera-framing-check.md)
+- [2027-01-02-12-streamline-bilingual-dictionary-browsing · Streamline bilingual dictionary browsing](2027-01-02-12-streamline-bilingual-dictionary-browsing.md)

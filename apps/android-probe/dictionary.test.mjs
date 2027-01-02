@@ -122,3 +122,15 @@ test('lab never inherits a previous word demonstration', async () => {
   get('exercise').onclick();
   assert.equal(window.word,null);
 });
+
+test('exact words precede prefixes and substrings in either language', async () => {
+  const labels = ['red light','lighter','light','sunlight'];
+  for (const language of ['english','filipino']) {
+    const data = labels.map(label => ({english:'other',filipino:'other',category:'Example',[language]:label}));
+    const {get, rows} = await open(true, data);
+    get('query').value = ' LIGHT ';
+    get('query').oninput();
+    assert.deepEqual(rows.children.map(row => language === 'english' ? row.children[0] :
+      row.children[1].textContent), ['light','lighter','red light','sunlight']);
+  }
+});
